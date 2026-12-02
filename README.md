@@ -65,8 +65,14 @@ het lokaal (`*.session.json` staat in `.gitignore`).
 - Werkt: tekst maskeren en exact terugzetten, ook als de AI een plaatsvervanger een beetje verandert. Herkent e-mail,
   telefoon, BSN (elfproef), IBAN (mod-97), postcode, KvK, kenteken, datum, adres, IP, URL's met persoonsgegevens en je
   eigen woordenlijst. Sessie export met wachtwoord (AES-GCM).
-- Nog niet: Excel en CSV maskeren (fase 3), namen herkennen zonder woordenlijst (fase 4, NER), Word met opmaak en scans
-  (fase 7). Namen vind je nu via de eigen woordenlijst of door ze in de tekst te selecteren.
+- Namen: herkend met lijsten van Nederlandse voor- en achternamen (ook van Turkse, Marokkaanse, Surinaamse en andere
+  herkomst) en aan signaalwoorden: "Beste …", "dhr./mevr. …", "collega …", "Met vriendelijke groet," op de regel erboven.
+  Een losse voornaam krijgt een vraagteken (minder zeker); woorden die ook gewone woorden zijn (Roos, Mei, Storm) tellen
+  alleen mee met een achternaam of signaalwoord erbij. Noem je later alleen de voornaam of achternaam, dan blijft het
+  dezelfde persoon: `[PERSOON_1]` en `[PERSOON_1.2]`. Ongewone namen zonder signaalwoord mist hij nog; die voeg je toe
+  door ze te selecteren of in de eigen woordenlijst te zetten.
+- Nog niet: Excel en CSV maskeren (fase 3), namen herkennen met een taalmodel (fase 4, volgt als knop die je zelf
+  aanzet), Word met opmaak en scans (fase 7).
 
 ## Ontwikkelen
 

@@ -261,7 +261,7 @@ importers:
   packages/shared:
     dependencies:
       '@faker-js/faker':
-        specifier: '>=9'
+        specifier: ^10.6.0
         version: 10.6.0
       exceljs:
         specifier: ^4.4.0

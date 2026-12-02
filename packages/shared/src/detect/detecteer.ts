@@ -4,6 +4,7 @@ import { bsnHerkenner, ibanHerkenner, kentekenHerkenner, kvkHerkenner, postcodeH
 import { datumHerkenner, ipHerkenner, urlHerkenner } from "./herkenners/overig.js";
 import { adresHerkenner } from "./herkenners/adres.js";
 import { woordenlijstHerkenner } from "./herkenners/woordenlijst.js";
+import { namenHerkenner } from "./herkenners/namen.js";
 
 export interface DetectieOpties {
   /** Eigen termen; worden altijd gemaskeerd. */
@@ -39,6 +40,7 @@ export function standaardHerkenners(opties: DetectieOpties = {}): Herkenner[] {
     ipHerkenner,
     urlHerkenner,
     adresHerkenner,
+    namenHerkenner,
   ];
   if (opties.woordenlijst?.length) lijst.unshift(woordenlijstHerkenner(opties.woordenlijst));
   return [...lijst, ...(opties.extra ?? [])];

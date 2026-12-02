@@ -1,5 +1,13 @@
 # Changelog
 
+## Fase 4a: namen zonder taalmodel (2026-12-02)
+
+- Namenherkenner in `shared`: lijsten van Nederlandse voor- en achternamen (Faker nl plus een aanvullende lijst met oudere namen en namen van Turkse, Marokkaanse, Surinaamse en andere herkomst) en signaalwoorden (aanspreekvormen, titels, rollen als collega of huisarts, afsluitingen als "Met vriendelijke groet,"). Tussenvoegsels, initialen, dubbele achternamen en Sr./Jr. gaan mee. Een losse voornaam krijgt zekerheid 0,6; woorden die ook gewone woorden zijn (Roos, Mei, Storm, Ben) tellen alleen mee met een achternaam of signaalwoord.
+- Varianten van een naam koppelen: na "Ingrid Bakker" worden "Ingrid" en "mevrouw Bakker" `[PERSOON_1.2]` en `[PERSOON_1.3]`, mits er maar één eerdere persoon past. Terugzetten blijft exact.
+- Acceptatie: de nepbrief haalt nu zonder woordenlijst 19 van de 20 (alleen de organisatie ontbreekt). Kanttekening: die namen komen uit dezelfde Faker-lijst; echte teksten met ongewone namen scoren lager.
+- Privacyfilter: tekst blijft staan bij wisselen van tabblad.
+- De dummydatabouwer herkent namenkolommen nu ook aan de waarden, niet alleen aan de kolomkop.
+
 ## Eén tool (2026-12-02)
 
 - Privacyfilter en Dummydatabouwer samen in één webapp (`packages/web`): startscherm "Wat wil je doen?" met twee kaarten en een tabel met het verschil (echte inhoud of niet, omkeerbaar of niet, veilig om te delen of niet). Wisselen tussen de onderdelen bewaart je invoer.

@@ -5,5 +5,7 @@ export { bsnHerkenner, ibanHerkenner, postcodeHerkenner, kvkHerkenner, kentekenH
 export { datumHerkenner, ipHerkenner, urlHerkenner, maakUrlHerkenner } from "./herkenners/overig.js";
 export { adresHerkenner } from "./herkenners/adres.js";
 export { woordenlijstHerkenner } from "./herkenners/woordenlijst.js";
+export { namenHerkenner, VOORNAMEN, ACHTERNAMEN } from "./herkenners/namen.js";
+export { TUSSENVOEGSELS } from "./herkenners/namen-data.js";
 export { detecteer, losOverlapOp, standaardHerkenners, type DetectieOpties } from "./detecteer.js";
 export { herkenKolomkop, kolomVoorstel, normaliseerKop, type KolomActie, type KolomkopHerkenning, type KolomVoorstel } from "./kolomkop.js";

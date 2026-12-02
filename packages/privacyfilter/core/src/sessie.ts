@@ -3,7 +3,7 @@
 // Eén entiteit = één genormaliseerde waarde van één type (bijv. +31612345678). Die krijgt [TELEFOON_1].
 // Schrijft de tekst hetzelfde nummer anders ("0612345678"), dan wordt dat variant 2: [TELEFOON_1.2].
 // Zo ziet Claude dat het om hetzelfde gaat, en geeft herstellen toch exact de oorspronkelijke tekst terug.
-import { PII_TYPES, type PiiType } from "@privacy-lab/shared";
+import { PII_TYPES, TUSSENVOEGSELS, type PiiType } from "@privacy-lab/shared";
 
 export const SESSIE_FORMAAT = "privacy-lab/sessie";
 export const SESSIE_VERSIE = 1;
@@ -48,7 +48,7 @@ export class Sessie {
   /** Placeholder voor deze waarde; maakt een nieuwe entiteit of variant aan als dat nodig is. */
   placeholderVoor(type: PiiType, genormaliseerd: string, tekst: string): string {
     const k = Sessie.sleutel(type, genormaliseerd);
-    let e = this.perSleutel.get(k);
+    let e = this.perSleutel.get(k) ?? (type === "PERSOON" ? this.deelVanNaam(genormaliseerd) : undefined);
     if (!e) {
       const nummer = (this.tellers.get(type) ?? 0) + 1;
       this.tellers.set(type, nummer);
@@ -61,6 +61,23 @@ export class Sessie {
       i = e.varianten.length - 1;
     }
     return placeholder(type, e.nummer, i + 1);
+  }
+
+  /**
+   * "Ingrid" of "Bakker" na eerder "Ingrid Bakker": dezelfde persoon, als variant. Alleen als er precies één
+   * eerdere naam is waar alle delen in voorkomen; bij twee Ingrids wordt het een nieuwe persoon.
+   * Herstellen blijft exact, want elke variant onthoudt zijn eigen schrijfwijze.
+   */
+  private deelVanNaam(genormaliseerd: string): Entiteit | undefined {
+    const delen = (s: string) => s.toLowerCase().split(/[\s-]+/).filter((d) => d && !TUSSENVOEGSELS.has(d));
+    const nieuw = delen(genormaliseerd);
+    if (!nieuw.length) return undefined;
+    const kandidaten = this.entiteiten.filter((e) => {
+      if (e.type !== "PERSOON") return false;
+      const bestaand = delen(e.genormaliseerd);
+      return bestaand.length > nieuw.length && nieuw.every((d) => bestaand.includes(d));
+    });
+    return kandidaten.length === 1 ? kandidaten[0] : undefined;
   }
 
   /** Echte waarde bij een placeholder in de vorm [TYPE_n] of [TYPE_n.v]. */

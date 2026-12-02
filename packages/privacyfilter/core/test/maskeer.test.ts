@@ -26,12 +26,22 @@ describe("maskeerTekst", () => {
     expect(r.tekst).toBe("[TELEFOON_1], [TELEFOON_1.2], [TELEFOON_1.3] en weer [TELEFOON_1]");
   });
 
+  it("koppelt voornaam en achternaam los aan dezelfde persoon, en herstelt toch exact", () => {
+    const s = new Sessie();
+    const tekst = "Beste Ingrid Bakker, ... Ingrid belde later. Mevrouw Bakker was tevreden. Daan ook.";
+    const r = maskeerTekst(tekst, s);
+    expect(r.tekst).toBe("Beste [PERSOON_1], ... [PERSOON_1.2] belde later. Mevrouw [PERSOON_1.3] was tevreden. [PERSOON_2] ook.");
+    expect(herstelTekst(r.tekst, s).tekst).toBe(tekst);
+  });
+
   it("gebruikt de eigen woordenlijst", () => {
     const s = new Sessie();
     const r = maskeerTekst("Ömer werkt aan Project Zeeleeuw.", s, {
       woordenlijst: [{ term: "Ömer", type: "PERSOON" }, "Project Zeeleeuw"],
     });
     expect(r.tekst).toBe("[PERSOON_1] werkt aan [TERM_1].");
+    // Ömer staat ook in de namenlijst; de woordenlijst wint, dus het blijft één persoon.
+    expect(s.entiteiten.filter((e) => e.type === "PERSOON")).toHaveLength(1);
   });
 
   it("maskeert alleen de detecties die de gebruiker aan laat staan", () => {

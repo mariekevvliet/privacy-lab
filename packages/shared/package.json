@@ -11,14 +11,7 @@
   },
   "dependencies": {
     "exceljs": "^4.4.0",
-    "papaparse": "^5.7.1"
-  },
-  "peerDependencies": {
-    "@faker-js/faker": ">=9"
-  },
-  "peerDependenciesMeta": {
-    "@faker-js/faker": {
-      "optional": true
-    }
+    "papaparse": "^5.7.1",
+    "@faker-js/faker": "^10.6.0"
   }
 }
