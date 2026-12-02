@@ -224,7 +224,7 @@
         </ul>
       </div>
     </div>
-    <p class="klein zacht">Je bestand wordt niet geüpload. Deze pagina mag geen enkele verbinding naar buiten maken; alles gebeurt in je eigen browser.</p>
+    <p class="klein zacht">Je bestand wordt niet geüpload; alles gebeurt in je eigen browser. De dummydatabouwer maakt geen enkele verbinding naar buiten.</p>
   </section>
 
   <Uitleg />

@@ -3,6 +3,9 @@
   import { Sessie, leesWoordenlijst, maskeerTekst, formatWoordenlijst } from "@privacy-lab/privacyfilter-core";
   import { app, bewaar, download, huidigeSessie, leesBestand, sessieGewijzigd } from "./staat.svelte";
   import { HANDMATIGE_TYPEN, TYPE_INFO } from "./typen";
+  import { onMount } from "svelte";
+  import { nerUitkomsten } from "@privacy-lab/ner";
+  import { NER_MB, ner, nerStondAan, vindMetNer, zetNerAan, zetNerUit } from "./ner.svelte";
 
   let { naarHerstellen }: { naarHerstellen: () => void } = $props();
 
@@ -16,10 +19,45 @@
   let selectieBewaren = $state(true);
   let melding = $state<{ soort: "goed" | "fout" | ""; tekst: string }>({ soort: "", tekst: "" });
   let sleep = $state(false);
+  // Uitkomsten van het taalmodel horen bij precies één versie van de tekst.
+  let nerDetecties = $state<Detectie[]>([]);
+  let nerVoor = $state("");
+
+  onMount(() => {
+    if (nerStondAan()) zetNerAan();
+  });
+
+  $effect(() => {
+    const t = tekst;
+    if (ner.status !== "klaar" || !t) {
+      nerDetecties = [];
+      nerVoor = "";
+      return;
+    }
+    const wacht = setTimeout(async () => {
+      const ds = await vindMetNer(t);
+      if (t === tekst) {
+        nerDetecties = ds;
+        nerVoor = t;
+      }
+    }, 250);
+    return () => clearTimeout(wacht);
+  });
+
+  function taalmodelAanzetten() {
+    const ok = confirm(
+      `Het taalmodel is ongeveer ${NER_MB} MB en wordt eenmalig gedownload van Hugging Face (huggingface.co). ` +
+        "Daarna staat het in je browser en werkt het ook offline.\n\n" +
+        "Alleen het model wordt gedownload. Je tekst gaat niet mee: het model draait op deze computer.\n\nDoorgaan?",
+    );
+    if (ok) zetNerAan();
+  }
 
   const sleutel = (d: Detectie) => `${d.start}:${d.eind}`;
   const termen = $derived([...leesWoordenlijst(app.woordenlijst), ...extraTermen]);
-  const detecties = $derived(tekst ? detecteer(tekst, { woordenlijst: termen }) : []);
+  const detecties = $derived(
+    tekst ? detecteer(tekst, { woordenlijst: termen, extra: nerVoor === tekst ? [nerUitkomsten(tekst, nerDetecties)] : [] }) : [],
+  );
   const actief = $derived(detecties.filter((d) => !uitgezet.has(sleutel(d)) && !uitTypes.has(d.type)));
   const perType = $derived(
     [...detecties.reduce((m, d) => m.set(d.type, (m.get(d.type) ?? 0) + 1), new Map<PiiType, number>())].sort((a, b) => b[1] - a[1]),
@@ -155,6 +193,22 @@
 
   <section class="paneel" aria-labelledby="markeringen-kop">
     <h2 id="markeringen-kop">Wat er gemaskeerd wordt</h2>
+    <div class="nerblok klein" role="status">
+      {#if ner.status === "uit"}
+        <span>Namen worden herkend met namenlijsten. Grondiger, ook ongewone namen, organisaties en plaatsen:</span>
+        <button onclick={taalmodelAanzetten}>Taalmodel aanzetten</button>
+        <span class="zacht">eenmalig ongeveer {NER_MB} MB downloaden</span>
+      {:else if ner.status === "laden"}
+        <span>Taalmodel laden… {ner.voortgang}%</span>
+        <progress max="100" value={ner.voortgang}></progress>
+      {:else if ner.status === "klaar"}
+        <span><strong>Taalmodel aan:</strong> herkent ook ongewone namen, organisaties en plaatsen. Het draait in je browser.</span>
+        <button onclick={zetNerUit}>Uitzetten</button>
+      {:else}
+        <span class="fout">{ner.fout}</span>
+        <button onclick={taalmodelAanzetten}>Opnieuw proberen</button>
+      {/if}
+    </div>
     {#if !tekst}
       <p class="zacht">Hier zie je straks elke gevonden waarde gemarkeerd. Klik op een markering om hem uit of aan te zetten.</p>
     {:else}
@@ -232,4 +286,8 @@
   .selectiebalk { margin-top: 0.75rem; padding: 0.6rem; border-radius: 6px; background: #fbf6e6; }
   .selectiebalk select { width: auto; }
   .vinkje { display: inline-flex; gap: 0.35em; align-items: center; font-weight: 400; margin: 0; }
+  .nerblok { display: flex; flex-wrap: wrap; gap: 0.4rem 0.7rem; align-items: center; background: #f2f0ea; border-radius: 6px; padding: 0.5rem 0.7rem; margin-bottom: 0.8rem; }
+  .nerblok button { font-size: 0.85rem; padding: 0.2em 0.7em; }
+  .nerblok progress { width: 10rem; }
+  .nerblok .fout { color: var(--roze); }
 </style>

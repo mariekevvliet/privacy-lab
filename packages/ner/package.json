@@ -1,0 +1,16 @@
+{
+  "name": "@privacy-lab/ner",
+  "version": "0.0.0",
+  "private": true,
+  "license": "EUPL-1.2",
+  "description": "Optionele namenherkenning met een taalmodel (NER). Downloadt het model eenmalig; je tekst gaat nooit mee.",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@privacy-lab/shared": "workspace:*"
+  }
+}

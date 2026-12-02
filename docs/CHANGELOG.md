@@ -1,5 +1,14 @@
 # Changelog
 
+## Fase 4b: taalmodel als knop (2026-12-02)
+
+- Nieuw pakket `@privacy-lab/ner`: namen, organisaties en plaatsen herkennen met `Xenova/distilbert-base-multilingual-cased-ner-hrl` (ONNX, ~135 MB, tien talen waaronder Nederlands) via transformers.js. Het model wordt pas geladen als je daarom vraagt; de uitkomst gaat als extra herkenner mee in `detecteer()`. Modelstukjes worden terug naar de tekst gebracht, opgerekt tot hele woorden en samengevoegd (persoon wint van organisatie bij aangrenzende stukken). Plaatsen krijgen lagere zekerheid.
+- Webapp: knop "Taalmodel aanzetten" in de privacyfilter, met uitleg vooraf (eenmalig downloaden van Hugging Face, je tekst gaat niet mee). Daarna bewaard in de browser en ook offline bruikbaar; de keuze wordt onthouden. De rekenmotor (ONNX runtime) wordt meegeleverd in `ort/` maar pas geladen als iemand het model aanzet.
+- Content-Security-Policy: `connect-src 'self'` plus Hugging Face (alleen voor het model) en `'wasm-unsafe-eval'` voor WebAssembly. Teksten op de pagina en in de README aangepast.
+- CLI: `pfilter model` downloadt het model naar `models/`; `pfilter mask/scan --ner` gebruikt het, zonder internet.
+- Namenlijst: voorzetsels als "bij" en "in" tellen alleen als tussenvoegsel met een lidwoord erna ("in 't Veld"), zodat "Sanne bij Rabobank in Utrecht" geen naam meer wordt.
+- Getest in de browser met de echte beveiligingsregels, ook offline met de server uit.
+
 ## Fase 4a: namen zonder taalmodel (2026-12-02)
 
 - Namenherkenner in `shared`: lijsten van Nederlandse voor- en achternamen (Faker nl plus een aanvullende lijst met oudere namen en namen van Turkse, Marokkaanse, Surinaamse en andere herkomst) en signaalwoorden (aanspreekvormen, titels, rollen als collega of huisarts, afsluitingen als "Met vriendelijke groet,"). Tussenvoegsels, initialen, dubbele achternamen en Sr./Jr. gaan mee. Een losse voornaam krijgt zekerheid 0,6; woorden die ook gewone woorden zijn (Roos, Mei, Storm, Ben) tellen alleen mee met een achternaam of signaalwoord.

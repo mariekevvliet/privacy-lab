@@ -23,8 +23,9 @@ Eén tool met twee onderdelen:
 | Veilig om te delen? | met een AI-assistent om mee te werken; niet om rond te sturen | ja |
 | Bestanden | tekst (.txt, .md); Excel en CSV volgen | Excel, CSV en JSON |
 
-Beide draaien helemaal lokaal: in de browser (offline, de pagina mag geen verbinding naar buiten maken) of op de
-commandoregel.
+Beide draaien helemaal lokaal: in de browser (werkt offline) of op de commandoregel. Je gegevens worden nergens
+heen gestuurd. De pagina mag alleen verbinding maken met Hugging Face, en doet dat alleen als je zelf het taalmodel
+aanzet (zie hieronder).
 
 ## Gebruiken
 
@@ -71,8 +72,12 @@ het lokaal (`*.session.json` staat in `.gitignore`).
   alleen mee met een achternaam of signaalwoord erbij. Noem je later alleen de voornaam of achternaam, dan blijft het
   dezelfde persoon: `[PERSOON_1]` en `[PERSOON_1.2]`. Ongewone namen zonder signaalwoord mist hij nog; die voeg je toe
   door ze te selecteren of in de eigen woordenlijst te zetten.
-- Nog niet: Excel en CSV maskeren (fase 3), namen herkennen met een taalmodel (fase 4, volgt als knop die je zelf
-  aanzet), Word met opmaak en scans (fase 7).
+- Taalmodel (optioneel): met de knop "Taalmodel aanzetten" herkent hij ook ongewone namen, organisaties en plaatsen,
+  aan hoe ze in de zin staan. Het model (`Xenova/distilbert-base-multilingual-cased-ner-hrl`, ongeveer 135 MB) wordt
+  eenmalig gedownload van Hugging Face en daarna in je browser bewaard, zodat het ook offline werkt. Alleen het model komt
+  binnen; je tekst gaat niet mee, want het model draait op je eigen computer. Op de commandoregel: eenmalig
+  `pnpm pfilter model`, daarna `--ner` bij `mask` of `scan`.
+- Nog niet: Excel en CSV maskeren (fase 3), Word met opmaak en scans (fase 7).
 
 ## Ontwikkelen
 

@@ -19,7 +19,8 @@
     "pfilter": "tsx packages/privacyfilter/cli/src/index.ts",
     "check:web": "node packages/web/node_modules/svelte-check/bin/svelte-check --workspace packages/web --tsconfig ./tsconfig.json --threshold error",
     "dummy": "tsx packages/dummydata/cli/src/index.ts",
-    "web": "pnpm --filter @privacy-lab/web dev"
+    "web": "pnpm --filter @privacy-lab/web dev",
+    "model": "tsx packages/privacyfilter/cli/src/index.ts model"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

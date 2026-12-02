@@ -77,8 +77,9 @@
         </table>
       </div>
       <p class="klein zacht">
-        Beide onderdelen draaien helemaal in deze browser. De pagina mag geen enkele verbinding naar buiten maken (Content-Security-Policy
-        <code>connect-src 'none'</code>), dus je gegevens kunnen nergens heen.
+        Beide onderdelen draaien helemaal in deze browser; je gegevens worden niet geüpload. De pagina mag maar met één andere plek
+        verbinding maken: Hugging Face, en alleen om het taalmodel te downloaden als jij dat in de privacyfilter aanzet.
+        Dat staat vast in de Content-Security-Policy van de pagina, die je in de ontwikkelaarstools van je browser kunt nakijken.
       </p>
     </section>
   {/if}

@@ -19,6 +19,8 @@ describe("namenherkenner: vindt namen", () => {
     ["Met vriendelijke groet,\nJ.P. de Vries", ["J.P. de Vries"]],
     ["Groetjes,\nMarieke", ["Marieke"]],
     ["Geachte heer Visser,", ["Visser"]],
+    ["Ik zag Sanne bij Rabobank in Utrecht.", ["Sanne"]],
+    ["Hans in 't Veld en Kees bij de Vaate.", ["Hans in 't Veld", "Kees bij de Vaate"]],
     ["De huisarts Mirthe van Doorn stuurde een verwijzing.", ["Mirthe van Doorn"]],
   ])("%s", (tekst, verwacht) => {
     expect(namen(tekst)).toEqual(verwacht);

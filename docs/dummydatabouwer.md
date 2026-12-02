@@ -95,8 +95,8 @@ verwijst (minstens 98% van de waarden komt voor in een unieke-codekolom daar).
 ### In de browser
 
 Open de [webapp](https://mariekevvliet.github.io/privacy-lab/#dummy), sleep er een `.xlsx`, `.csv` of `.json` in, bekijk het
-profiel en druk op Genereer. Je bestand wordt niet geüpload: de pagina mag geen verbinding naar buiten maken
-(Content-Security-Policy `connect-src 'none'`). Je kunt dat zelf nagaan in de ontwikkelaarstools van je browser.
+profiel en druk op Genereer. Je bestand wordt niet geüpload: de dummydatabouwer maakt geen verbinding naar buiten. De pagina staat alleen
+verbindingen met Hugging Face toe, voor het optionele taalmodel van de privacyfilter (zie de README).
 
 ### Op je eigen computer
 

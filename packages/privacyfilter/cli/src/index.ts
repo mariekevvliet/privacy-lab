@@ -9,7 +9,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { detecteer, PII_TYPES, type PiiType, type Term } from "@privacy-lab/shared";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { detecteer, PII_TYPES, type Detectie, type Herkenner, type PiiType, type Term } from "@privacy-lab/shared";
 import {
   Sessie,
   exporteerSessie,
@@ -25,14 +27,32 @@ const HULP = `pfilter — persoonsgegevens maskeren en terugzetten, volledig lok
 Gebruik:
   pfilter mask   <bestand|->  [-o uit.txt] --sessie s.session.json [--woordenlijst w.txt] [--uit DATUM,IP] [--min 0.5]
   pfilter unmask <bestand|->  -o uit.txt   --sessie s.session.json [--strikt]
-  pfilter scan   <bestand|->  [--woordenlijst w.txt]       (toont typen en posities, nooit waarden)
+  pfilter scan   <bestand|->  [--woordenlijst w.txt] [--ner]  (toont typen en posities, nooit waarden)
+  pfilter model                                         (taalmodel eenmalig downloaden naar models/, ~135 MB)
   pfilter sessie export --sessie s.session.json -o s.pfsessie   (altijd versleuteld)
   pfilter sessie import <s.pfsessie> --sessie s.session.json
   pfilter sessie info   --sessie s.session.json                 (aantallen per type)
 
 Wachtwoord voor export/import: omgevingsvariabele PFILTER_WACHTWOORD.
 Het sessiebestand bevat de echte waarden: bewaar het lokaal (*.session.json staat in .gitignore).
-Woordenlijst: één term per regel, optioneel "PERSOON: Jan de Vries", # voor commentaar.`;
+Woordenlijst: één term per regel, optioneel "PERSOON: Jan de Vries", # voor commentaar.
+--ner: namen, organisaties en plaatsen ook met het taalmodel herkennen (eerst "pfilter model").`;
+
+const MODELMAP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../models");
+
+/** Uitkomsten van het taalmodel als extra herkenner, of niets als --ner niet gegeven is. */
+async function taalmodel(aan: boolean | undefined, tekst: string): Promise<Herkenner[]> {
+  if (!aan) return [];
+  const { laadNer, nerUitkomsten } = await import("@privacy-lab/ner");
+  let ner;
+  try {
+    ner = await laadNer({ modelMap: MODELMAP, downloadToegestaan: false });
+  } catch {
+    stop(`het taalmodel staat nog niet in ${MODELMAP}. Download het eenmalig met: pfilter model`);
+  }
+  const ds: Detectie[] = await ner.vind(tekst);
+  return [nerUitkomsten(tekst, ds)];
+}
 
 function stop(melding: string, code = 1): never {
   process.stderr.write(`pfilter: ${melding}\n`);
@@ -99,6 +119,7 @@ async function main() {
       uit: { type: "string" },
       min: { type: "string" },
       strikt: { type: "boolean" },
+      ner: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -112,7 +133,9 @@ async function main() {
   if (cmd === "mask") {
     const tekst = await leesInvoer(arg1);
     const s = await laadSessie(sessiePad);
+    const extra = await taalmodel(o.ner, tekst);
     const r = maskeerTekst(tekst, s, {
+      extra,
       woordenlijst: await woordenlijst(o.woordenlijst),
       uit: typenLijst(o.uit),
       minZekerheid: o.min ? Number(o.min) : 0,
@@ -138,9 +161,27 @@ async function main() {
     return;
   }
 
+  if (cmd === "model") {
+    const { laadNer, NER_MODEL, NER_GROOTTE_MB } = await import("@privacy-lab/ner");
+    process.stderr.write(`taalmodel ${NER_MODEL} (~${NER_GROOTTE_MB} MB) downloaden van Hugging Face naar ${MODELMAP}…\n`);
+    let laatst = -10;
+    await laadNer({
+      modelMap: MODELMAP,
+      downloadToegestaan: true,
+      voortgang: (p) => {
+        if (p - laatst >= 10) {
+          laatst = p;
+          process.stderr.write(`  ${Math.round(p)}%\n`);
+        }
+      },
+    });
+    process.stderr.write("klaar. Gebruik nu --ner bij mask of scan; er is daarna geen internet meer nodig.\n");
+    return;
+  }
+
   if (cmd === "scan") {
     const tekst = await leesInvoer(arg1);
-    const ds = detecteer(tekst, { woordenlijst: await woordenlijst(o.woordenlijst) });
+    const ds = detecteer(tekst, { woordenlijst: await woordenlijst(o.woordenlijst), extra: await taalmodel(o.ner, tekst) });
     for (const d of ds) {
       const regel = tekst.slice(0, d.start).split("\n").length;
       process.stdout.write(`${d.type.padEnd(12)} regel ${String(regel).padStart(4)}  lengte ${String(d.tekst.length).padStart(3)}  zekerheid ${d.zekerheid.toFixed(2)}${d.reden ? `  (${d.reden})` : ""}\n`);

@@ -25,7 +25,10 @@ const fakerAchternamen = (() => {
 export const VOORNAMEN = new Set([...fakerVoornamen, ...woorden(EXTRA_VOORNAMEN)]);
 export const ACHTERNAMEN = new Set([...fakerAchternamen, ...woorden(EXTRA_ACHTERNAMEN)]);
 
-const TOKEN = /(?:\p{Lu}\.){1,4}|[\p{L}][\p{L}'’]*(?:-[\p{L}][\p{L}'’]*)*/gu;
+const TOKEN = /(?:\p{Lu}\.){1,4}|['’]t(?![\p{L}])|[\p{L}][\p{L}'’]*(?:-[\p{L}][\p{L}'’]*)*/gu;
+/** Voorzetsels zijn alleen een tussenvoegsel als er een lidwoord volgt: "in 't Veld", "bij de Vaate", "uit den Bogaard". */
+const VOORZETSELS = new Set(["in", "op", "aan", "bij", "uit", "onder", "over", "voor"]);
+const LIDWOORDEN = new Set(["de", "den", "der", "het", "'t", "’t", "ter", "ten"]);
 const SIGNAAL = new RegExp(`(?:^|[^\\p{L}])(?:${SIGNAALWOORDEN.join("|")})\\s+$`, "iu");
 const AFSLUITING = new RegExp(`(?:^|\\n)[ \\t]*(?:${AFSLUITERS.join("|")})[ \\t]*[,.!]?[ \\t]*\\r?\\n[ \\t]*$`, "iu");
 
@@ -69,7 +72,9 @@ export const namenHerkenner: Herkenner = {
       let j = i + 1;
       while (j < toks.length && aansluitend(toks[j - 1]!, toks[j]!)) {
         const n = toks[j]!;
-        if (TUSSENVOEGSELS.has(n.t)) {
+        const volgend = toks[j + 1];
+        if (VOORZETSELS.has(n.t) && !(volgend && LIDWOORDEN.has(volgend.t) && aansluitend(n, volgend))) break;
+        if (TUSSENVOEGSELS.has(n.t) || LIDWOORDEN.has(n.t)) {
           j++;
           continue;
         }

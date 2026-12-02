@@ -1,7 +1,10 @@
 packages:
   - packages/shared
   - packages/web
+  - packages/ner
   - packages/privacyfilter/*
   - packages/dummydata/*
 allowBuilds:
   esbuild: true
+  onnxruntime-node: true
+  protobufjs: true

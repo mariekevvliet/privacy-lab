@@ -10,6 +10,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@privacy-lab/ner": "workspace:*",
     "@privacy-lab/privacyfilter-core": "workspace:*",
     "@privacy-lab/shared": "workspace:*"
   },

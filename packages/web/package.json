@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@privacy-lab/dummydata-core": "workspace:*",
+    "@privacy-lab/ner": "workspace:*",
     "@privacy-lab/privacyfilter-core": "workspace:*",
     "@privacy-lab/shared": "workspace:*"
   },
