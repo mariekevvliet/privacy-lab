@@ -51,17 +51,11 @@
         <button class="tab" aria-current={tab === t.id ? "page" : undefined} onclick={() => (tab = t.id)}>{t.label}</button>
       {/each}
     </nav>
-    <div>
-      {#if tab === "maskeren"}
-        <Maskeren naarHerstellen={() => (tab = "herstellen")} />
-      {:else if tab === "herstellen"}
-        <Herstellen />
-      {:else if tab === "woordenlijst"}
-        <Woordenlijst />
-      {:else}
-        <SessieBeheer />
-      {/if}
-    </div>
+    <!-- Alle tabbladen blijven bestaan, zodat je tekst niet verdwijnt als je even naar de woordenlijst gaat. -->
+    <div hidden={tab !== "maskeren"}><Maskeren naarHerstellen={() => (tab = "herstellen")} /></div>
+    <div hidden={tab !== "herstellen"}><Herstellen /></div>
+    <div hidden={tab !== "woordenlijst"}><Woordenlijst /></div>
+    <div hidden={tab !== "sessie"}><SessieBeheer /></div>
   {/if}
 </div>
 
