@@ -1,0 +1,16 @@
+{
+  "name": "@privacy-lab/dummydata-core",
+  "version": "0.0.0",
+  "private": true,
+  "license": "EUPL-1.2",
+  "description": "Profileren, genereren, controleren.",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@privacy-lab/shared": "workspace:*"
+  }
+}

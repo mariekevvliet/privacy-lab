@@ -1,0 +1,12 @@
+{
+  "name": "Privacy-lab",
+  "short_name": "Privacy-lab",
+  "description": "Persoonsgegevens maskeren voor een AI-assistent, of nepdata maken. Volledig lokaal.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#0b1f38",
+  "lang": "nl",
+  "icons": [{ "src": "icoon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

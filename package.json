@@ -1,0 +1,39 @@
+{
+  "name": "privacy-lab",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Twee lokale tools: een omkeerbare privacyfilter en een dummydatamaker. Alles offline.",
+  "license": "EUPL-1.2",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "fixtures": "tsx fixtures/scripts/maak-werkboek.ts && tsx fixtures/scripts/maak-brief.ts",
+    "check": "eslint . && tsc -p tsconfig.json --noEmit && vitest run && node packages/web/node_modules/svelte-check/bin/svelte-check --workspace packages/web --tsconfig ./tsconfig.json --threshold error",
+    "pfilter": "tsx packages/privacyfilter/cli/src/index.ts",
+    "check:web": "node packages/web/node_modules/svelte-check/bin/svelte-check --workspace packages/web --tsconfig ./tsconfig.json --threshold error",
+    "dummy": "tsx packages/dummydata/cli/src/index.ts",
+    "web": "pnpm --filter @privacy-lab/web dev"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@faker-js/faker": "^10.6.0",
+    "@privacy-lab/dummydata-core": "workspace:*",
+    "@privacy-lab/shared": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@types/papaparse": "^5.5.2",
+    "eslint": "^10.16.0",
+    "exceljs": "^4.4.0",
+    "globals": "^17.14.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

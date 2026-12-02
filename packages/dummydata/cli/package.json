@@ -1,0 +1,19 @@
+{
+  "name": "@privacy-lab/dummydata-cli",
+  "version": "0.0.0",
+  "private": true,
+  "license": "EUPL-1.2",
+  "description": "dummy profile / synth",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@privacy-lab/dummydata-core": "workspace:*",
+    "@privacy-lab/shared": "workspace:*"
+  },
+  "bin": {
+    "dummy": "./src/index.ts"
+  }
+}

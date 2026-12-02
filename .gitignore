@@ -1,0 +1,26 @@
+node_modules/
+dist/
+coverage/
+.vite/
+*.log
+
+# lokale modellen, worden gedownload
+models/*
+!models/README.md
+
+# mappings en sessies bevatten echte waarden: nooit committen
+*.session.json
+*.mapping.json
+sessions/
+
+# echte data hoort hier nooit, maar voor de zekerheid
+private/
+echt/
+
+# echte bronbestanden horen niet in deze repo
+/*.xlsx
+/*.xlsm
+/*.csv
+/*.txt
+/data/
+*.synthetisch/

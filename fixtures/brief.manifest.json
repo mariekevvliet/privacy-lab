@@ -1,0 +1,105 @@
+{
+  "seed": 20261201,
+  "gegevens": [
+    {
+      "type": "PERSOON",
+      "waarde": "Vieve Aalbers",
+      "vraagtNer": true
+    },
+    {
+      "type": "DATUM",
+      "waarde": "07-01-1962",
+      "vraagtNer": false
+    },
+    {
+      "type": "ADRES",
+      "waarde": "Louieweg 170",
+      "vraagtNer": false
+    },
+    {
+      "type": "POSTCODE",
+      "waarde": "7114 DS",
+      "vraagtNer": false
+    },
+    {
+      "type": "BSN",
+      "waarde": "680466952",
+      "vraagtNer": false
+    },
+    {
+      "type": "PERSOON",
+      "waarde": "Oskar van der Heijden",
+      "vraagtNer": true
+    },
+    {
+      "type": "BSN",
+      "waarde": "853706645",
+      "vraagtNer": false
+    },
+    {
+      "type": "IBAN",
+      "waarde": "NL61 SNSB 3029 1752 97",
+      "vraagtNer": false
+    },
+    {
+      "type": "IBAN",
+      "waarde": "NL20RABO0163054949",
+      "vraagtNer": false
+    },
+    {
+      "type": "TELEFOON",
+      "waarde": "+31 6 9077 9556",
+      "vraagtNer": false
+    },
+    {
+      "type": "TELEFOON",
+      "waarde": "06-53106321",
+      "vraagtNer": false
+    },
+    {
+      "type": "EMAIL",
+      "waarde": "vieve_aalbers@example.com",
+      "vraagtNer": false
+    },
+    {
+      "type": "ORGANISATIE",
+      "waarde": "de Lange - Mulder",
+      "vraagtNer": true
+    },
+    {
+      "type": "KVK",
+      "waarde": "78654277",
+      "vraagtNer": false
+    },
+    {
+      "type": "EMAIL",
+      "waarde": "jip84@example.org",
+      "vraagtNer": false
+    },
+    {
+      "type": "TELEFOON",
+      "waarde": "+31 20 154 6809",
+      "vraagtNer": false
+    },
+    {
+      "type": "KENTEKEN",
+      "waarde": "NX-510-D",
+      "vraagtNer": false
+    },
+    {
+      "type": "POSTCODE",
+      "waarde": "8477 IY",
+      "vraagtNer": false
+    },
+    {
+      "type": "PERSOON",
+      "waarde": "Mirthe van Doorn",
+      "vraagtNer": true
+    },
+    {
+      "type": "PERSOON",
+      "waarde": "Neeltje Bosch Sr.",
+      "vraagtNer": true
+    }
+  ]
+}

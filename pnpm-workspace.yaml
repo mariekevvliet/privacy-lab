@@ -1,0 +1,7 @@
+packages:
+  - packages/shared
+  - packages/web
+  - packages/privacyfilter/*
+  - packages/dummydata/*
+allowBuilds:
+  esbuild: true

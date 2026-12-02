@@ -1,0 +1,24 @@
+{
+  "name": "@privacy-lab/shared",
+  "version": "0.0.0",
+  "private": true,
+  "license": "EUPL-1.2",
+  "description": "Gedeelde herkenners van persoonsgegevens en bestands-io. Geen UI, geen netwerk.",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "papaparse": "^5.7.1"
+  },
+  "peerDependencies": {
+    "@faker-js/faker": ">=9"
+  },
+  "peerDependenciesMeta": {
+    "@faker-js/faker": {
+      "optional": true
+    }
+  }
+}
