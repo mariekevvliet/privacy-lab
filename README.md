@@ -41,30 +41,38 @@ persoonsgegevens en vervangt ze door labels als `[PERSON_1]`. Die tekst geef je 
 AI-assistent. Het antwoord plak je terug, en de tool zet de echte namen weer op hun plek. Alles gebeurt in je eigen
 browser; er gaat niets naar een server.
 
-Die werkwijze heb ik overgenomen, en een paar ideeën:
-- labels waarin staat wat voor gegeven het was (`[PERSOON_1]`, `[EMAIL_1]`), zodat de AI nog snapt waar het over gaat;
-- terugzetten ook als de AI een label een beetje verandert (`[persoon_1]`, `PERSOON_1`);
-- een eigen woordenlijst met termen die altijd gemaskeerd worden;
-- het taalmodel pas downloaden als je daar zelf voor kiest.
+Eerst nam ik alleen dat idee over en schreef ik de rest zelf. Toen ik later hun code echt las, zag ik dat DocCloak over
+een paar dingen beter had nagedacht dan ik:
+- een naam die je één keer vindt, ook verderop in de tekst maskeren, ook de achternaam alleen;
+- als twee treffers overlappen, ook het stuk van de verliezer maskeren dat erbuiten valt, zodat er geen restje blijft staan;
+- het taalmodel downloaden van een vaste versie en controleren met een SHA-256-vingerafdruk;
+- bij terugzetten meer vormen herkennen die een AI ervan maakt (`[PERSOON-1]`, `**[PERSOON_1]**`), maar een kale vorm in
+  kleine letters (`persoon_1`) juist níet terugzetten, omdat dat ook gewone tekst of code kan zijn.
 
-De code is nieuw geschreven; er is niets uit Privacy Maker of DocCloak gekopieerd. Daardoor kon ik zelf de licentie
-kiezen (EUPL-1.2; beide voorbeelden gebruiken AGPL-3.0) en het richten op wat ik nodig had: Nederlandse gegevens,
-Excel-bestanden en nepdata om tools op te bouwen.
+Daarom draait de privacyfilter nu op [DocCloak.Core](https://github.com/WLojek/DocCloak.Core) van Witold Łojek, de
+motor onder DocCloak. Ook de twee taalmodellen komen daaruit. DocCloak.Core heeft een ruime licentie (Apache-2.0): je mag
+het gebruiken in een project met een andere licentie, als je de vermelding meelevert. Daardoor kan Privacy-lab zelf
+EUPL-1.2 blijven; de vermelding staat in [NOTICE](NOTICE). Privacy Maker doet hetzelfde: het gebruikt DocCloak.Core als
+motor en koos voor zijn eigen code AGPL-3.0. Uit Privacy Maker en de DocCloak-app (allebei AGPL-3.0) is geen code
+overgenomen.
+
+Bovenop DocCloak.Core zit de Nederlandse laag van Privacy-lab: eigen herkenners voor BSN, KvK, kenteken, postcode,
+datums en adressen, namenlijsten met signaalwoorden, Nederlandse labels (`[PERSOON_1]`) en de eigen woordenlijst.
 
 ### Wat anders is
 
 | | Privacy Maker en DocCloak | Privacy-lab |
 |---|---|---|
-| Gericht op | Engels en zeven andere Europese talen, met regels voor nummers uit negentien landen, waaronder Nederland | Nederlands eerst: BSN met elfproef, IBAN, postcode, KvK, kenteken, Nederlandse telefoonnummers |
+| Gericht op | Engels en zeven andere Europese talen, met regels voor nummers uit negentien landen, waaronder Nederland | dezelfde motor, met een Nederlandse laag erbovenop: BSN met elfproef, KvK, kenteken, postcode, Nederlandse telefoonnummers en datums |
 | Namen zonder download | nee, namen vinden gaat met een taalmodel dat je eerst downloadt | ja: Nederlandse namenlijsten en signaalwoorden ("Beste …", "dhr. …", "Met vriendelijke groet,") werken meteen; het taalmodel is een extra knop |
-| Taalmodellen | DocCloak: negen om uit te kiezen; Privacy Maker: twee | één, dat ook Nederlands kent |
+| Taalmodellen | DocCloak: negen om uit te kiezen; Privacy Maker: twee | twee uit DocCloak.Core: BardS.ai EU PII (279 MB, 24 Europese talen) en GLiNER PII Small (83 MB) |
 | Nepdata maken | nee | ja, de Dummydatabouwer: een nieuw bestand met dezelfde vorm, zonder echte records |
 | Bestanden maskeren | Privacy Maker: Word en afbeeldingen; DocCloak ook PDF, Excel en meerdere bestanden tegelijk | nu alleen tekst; Excel en CSV volgen |
 | Vervangingstabel bewaren | DocCloak: als leesbaar JSON-bestand | export altijd versleuteld met een wachtwoord |
 | Commandoregel | DocCloak heeft er een | `pfilter` en `dummy`; `pfilter` schrijft echte waarden alleen naar een bestand, zodat je hem veilig vanuit een AI-assistent als Claude Code kunt gebruiken |
-| Licentie | AGPL-3.0 | EUPL-1.2 |
+| Licentie | DocCloak en Privacy Maker: AGPL-3.0; DocCloak.Core: Apache-2.0 | EUPL-1.2, met DocCloak.Core (Apache-2.0) als motor |
 
-Wil je nu PDF's, scans of Word-bestanden met opmaak maskeren, of kiezen uit meerdere taalmodellen, dan is DocCloak
+Wil je nu PDF's, scans of Word-bestanden met opmaak maskeren, of kiezen uit meer taalmodellen, dan is DocCloak
 verder. Privacy-lab is kleiner en Nederlandser, en heeft met de Dummydatabouwer een tweede kant die de voorbeelden niet
 hebben.
 
@@ -113,11 +121,14 @@ het lokaal (`*.session.json` staat in `.gitignore`).
   alleen mee met een achternaam of signaalwoord erbij. Noem je later alleen de voornaam of achternaam, dan blijft het
   dezelfde persoon: `[PERSOON_1]` en `[PERSOON_1.2]`. Ongewone namen zonder signaalwoord mist hij nog; die voeg je toe
   door ze te selecteren of in de eigen woordenlijst te zetten.
-- Taalmodel (optioneel): met de knop "Taalmodel aanzetten" herkent hij ook ongewone namen, organisaties en plaatsen,
-  aan hoe ze in de zin staan. Het model (`Xenova/distilbert-base-multilingual-cased-ner-hrl`, ongeveer 135 MB) wordt
-  eenmalig gedownload van Hugging Face en daarna in je browser bewaard, zodat het ook offline werkt. Alleen het model komt
-  binnen; je tekst gaat niet mee, want het model draait op je eigen computer. Op de commandoregel: eenmalig
-  `pnpm pfilter model`, daarna `--ner` bij `mask` of `scan`.
+- Ook via DocCloak.Core: creditcardnummers (Luhn-controle), bedragen, API-sleutels, wachtwoorden en privésleutels,
+  bedrijfsnamen met B.V. of N.V., en nummers met een label ervoor ("Dossiernummer: ..."). Elk type kun je uitzetten.
+- Taalmodel (optioneel): met de knop "Taalmodel aanzetten" herkent hij ook ongewone namen, organisaties, plaatsen en
+  bedragen, aan hoe ze in de zin staan. Je kiest uit BardS.ai EU PII (279 MB, het sterkste in de test van DocCloak) en
+  GLiNER PII Small (83 MB, voor computers met weinig geheugen). Het model wordt eenmalig gedownload van Hugging Face,
+  gecontroleerd met een SHA-256-vingerafdruk en daarna in je browser bewaard, zodat het ook offline werkt. Alleen het
+  model komt binnen; je tekst gaat niet mee, want het model draait op je eigen computer. Je hebt er geen Python voor
+  nodig. Op de commandoregel: eenmalig `pnpm pfilter model` (of `model --klein`), daarna `--ner` bij `mask` of `scan`.
 - Nog niet: Excel en CSV maskeren (fase 3), Word met opmaak en scans (fase 7).
 
 ## Ontwikkelen
@@ -130,11 +141,11 @@ pnpm fixtures   # nep-testbestanden opnieuw maken
 ```
 packages/
   shared/              herkenners, lezen en schrijven van xlsx/csv/json, nepgenerators
-  privacyfilter/core   maskeren, sessie, terugzetten, versleuteling
+  privacyfilter/core   herkennen via DocCloak.Core, maskeren, sessie, terugzetten, versleuteling
   privacyfilter/cli    pfilter
   dummydata/core       profileren, genereren, controleren
   dummydata/cli        dummy
   web/                 één webapp met beide onderdelen (Svelte 5)
 ```
 
-Licentie: [EUPL-1.2](LICENSE).
+Licentie: [EUPL-1.2](LICENSE). Met DocCloak.Core (Apache-2.0) als motor van de privacyfilter; zie [NOTICE](NOTICE).

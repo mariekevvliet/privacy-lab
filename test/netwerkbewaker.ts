@@ -30,7 +30,16 @@ const vervang = (obj: object, key: string, via: string) => {
   });
 };
 
-vervang(globalThis, "fetch", "fetch");
+// blob: en data: zijn geen netwerk: zo leest het taalmodel zijn eigen, al lokale bestand in.
+const echteFetch = globalThis.fetch.bind(globalThis);
+Object.defineProperty(globalThis, "fetch", {
+  configurable: true,
+  writable: true,
+  value: (invoer: unknown, init?: RequestInit) => {
+    const url = invoer instanceof Request ? invoer.url : String(invoer);
+    return /^(blob|data):/i.test(url) ? echteFetch(url, init) : blokkeer("fetch");
+  },
+});
 for (const naam of ["XMLHttpRequest", "WebSocket", "EventSource"]) {
   Object.defineProperty(globalThis, naam, {
     configurable: true,

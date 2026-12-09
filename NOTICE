@@ -1,0 +1,33 @@
+Privacy-lab
+Copyright 2026 Marieke van Vliet
+Gelicenseerd onder de EUPL-1.2 (zie LICENSE).
+
+De privacyfilter gebruikt DocCloak.Core (@doccloak/core, versie 0.18.1) als motor voor het herkennen,
+het doortrekken van gevonden waarden, het soepel terugzetten van placeholders en de taalmodellen.
+
+  DocCloak.Core
+  Copyright 2026 Witold Lojek
+  https://github.com/WLojek/DocCloak.Core
+  Gelicenseerd onder de Apache License, Version 2.0 (zie LICENSES/Apache-2.0-DocCloak.Core.txt).
+
+  De NOTICE van DocCloak.Core:
+    DocCloak.Core
+    Copyright 2026 Witold Lojek
+
+    This product includes software developed as part of the DocCloak project
+    (https://github.com/WLojek).
+
+    This product bundles the Liberation Fonts (fonts/liberation/), Copyright 2012
+    Red Hat, Inc., licensed under the SIL Open Font License, Version 1.1
+    (see fonts/liberation/LICENSE). The fonts are embedded as subsets into
+    redacted PDF output; the Reserved Font Name "Liberation" is kept.
+
+  (Privacy-lab maakt geen PDF's en levert de Liberation-lettertypen niet mee.)
+
+De taalmodellen worden niet meegeleverd maar op verzoek gedownload van Hugging Face:
+  - BardS.ai EU PII, https://huggingface.co/bardsai/eu-pii-anonimization-multilang
+  - GLiNER PII Small, https://huggingface.co/knowledgator/gliner-pii-small-v1.0
+Elk modelbestand wordt gecontroleerd met de SHA-256-vingerafdruk die DocCloak.Core vastlegt.
+
+Het idee voor de privacyfilter komt van Privacy Maker (https://github.com/RemseyMailjard/privacy-maker) en
+DocCloak (https://github.com/WLojek/DocCloak), beide AGPL-3.0. Uit die twee is geen code overgenomen.

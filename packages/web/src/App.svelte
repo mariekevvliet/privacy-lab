@@ -108,14 +108,20 @@
           zet de echte namen weer op hun plek. Alles gebeurt in je eigen browser; er gaat niets naar een server.
         </p>
         <p>
-          Die werkwijze heb ik overgenomen, en een paar ideeën: labels waarin staat wat voor gegeven het was, terugzetten ook als de AI een
-          label een beetje verandert, een eigen woordenlijst, en het taalmodel pas downloaden als je daar zelf voor kiest. De code is
-          nieuw geschreven; er is niets uit Privacy Maker of DocCloak gekopieerd.
+          Eerst nam ik alleen dat idee over en schreef ik de rest zelf. Toen ik later hun code echt las, zag ik dat DocCloak over een paar
+          dingen beter had nagedacht dan ik: een naam die je één keer vindt ook verderop in de tekst maskeren, geen restje laten staan als
+          twee treffers overlappen, het taalmodel controleren voordat je het gebruikt, en voorzichtiger zijn met terugzetten.
         </p>
         <p>
-          Anders dan die tools is Privacy-lab gericht op Nederlandse gegevens (BSN, KvK, kenteken, Nederlandse namen), vindt hij namen ook
-          zonder taalmodel, is de opgeslagen vervangingstabel altijd versleuteld, en heeft hij een tweede kant: de Dummydatabouwer.
-          DocCloak kan op dit moment meer met bestanden, zoals PDF's, scans en Word met opmaak. De volledige vergelijking staat in de
+          Daarom draait de privacyfilter nu op <a href="https://github.com/WLojek/DocCloak.Core">DocCloak.Core</a> van Witold Łojek, de
+          motor onder DocCloak. Ook de twee taalmodellen en hun SHA-256-controle komen daaruit. DocCloak.Core heeft een ruime licentie
+          (Apache-2.0), en daardoor kan Privacy-lab zelf EUPL-1.2 blijven. De vermelding staat in het
+          <a href="./NOTICE.txt">NOTICE-bestand</a>. Uit Privacy Maker en de DocCloak-app (allebei AGPL-3.0) is geen code overgenomen.
+        </p>
+        <p>
+          Wat Privacy-lab er zelf aan toevoegt: Nederlandse herkenners (BSN, KvK, kenteken, postcode), Nederlandse namen ook zonder
+          taalmodel, Nederlandse labels, een opgeslagen vervangingstabel die altijd versleuteld is, en de
+          Dummydatabouwer. DocCloak kan meer met bestanden, zoals PDF's, scans en Word met opmaak. De volledige vergelijking staat in de
           <a href="https://github.com/mariekevvliet/privacy-lab#waar-het-op-voortbouwt">README</a>.
         </p>
       </div>
@@ -127,8 +133,9 @@
       Privacy-lab · open source (EUPL-1.2) · <a href="https://github.com/mariekevvliet/privacy-lab">broncode en uitleg op GitHub</a>
     </p>
     <p>
-      Gebaseerd op het idee van <a href="https://privacymaker.app">Privacy Maker</a> en <a href="https://github.com/WLojek/DocCloak">DocCloak</a>;
-      zie "Waar komt dit vandaan?" op de startpagina.
+      De privacyfilter draait op <a href="https://github.com/WLojek/DocCloak.Core">DocCloak.Core</a> van Witold Łojek (Apache-2.0,
+      <a href="./NOTICE.txt">NOTICE</a>). Het idee komt van <a href="https://privacymaker.app">Privacy Maker</a> en
+      <a href="https://github.com/WLojek/DocCloak">DocCloak</a>; zie "Waar komt dit vandaan?" op de startpagina.
     </p>
   </footer>
 </div>

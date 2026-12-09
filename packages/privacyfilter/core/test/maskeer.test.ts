@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fakerNL as faker } from "@faker-js/faker";
 import { detecteer } from "@privacy-lab/shared";
 import { metSpaties, nepBsn, nepIban, nepKenteken, nepPostcode, nepTelefoon } from "@privacy-lab/shared";
-import { Sessie, herstelTekst, maskeerTekst } from "../src/index.js";
+import { PLACEHOLDER_ACHTIG, Sessie, herstelTekst, maskeerTekst } from "../src/index.js";
 
 describe("maskeerTekst", () => {
   it("vervangt gegevens door [TYPE_n]", () => {
@@ -74,7 +74,9 @@ describe("maskeerTekst", () => {
       ];
       const tekst = faker.helpers.shuffle(delen).join(i % 3 ? " " : "\n");
       const gemaskeerd = maskeerTekst(tekst, s);
-      for (const v of gemaskeerd.vervangingen) expect(gemaskeerd.tekst).not.toContain(v.origineel);
+      // Geen echte waarde meer in de tekst (buiten de placeholders, want "CO" zit ook in "[POSTCODE_1]").
+      const zonderPlaceholders = gemaskeerd.tekst.replace(PLACEHOLDER_ACHTIG, " ");
+      for (const v of gemaskeerd.vervangingen) expect(zonderPlaceholders).not.toContain(v.origineel);
       const terug = herstelTekst(gemaskeerd.tekst, s);
       expect(terug.tekst).toBe(tekst);
       expect(terug.rapport.aangepast).toEqual([]);

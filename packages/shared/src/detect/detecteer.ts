@@ -23,8 +23,8 @@ export interface DetectieOpties {
 
 /** Bij gelijke lengte wint het type dat het eerst in deze lijst staat. */
 const PRIORITEIT: PiiType[] = [
-  "TERM", "EMAIL", "IBAN", "BSN", "URL", "TELEFOON", "KVK", "KENTEKEN", "POSTCODE",
-  "ADRES", "IP", "DATUM", "ID", "PERSOON", "ORGANISATIE", "PLAATS",
+  "TERM", "GEHEIM", "EMAIL", "IBAN", "CREDITCARD", "BSN", "URL", "TELEFOON", "KVK", "KENTEKEN", "POSTCODE",
+  "ADRES", "IP", "BEDRAG", "DATUM", "ID", "PERSOON", "ORGANISATIE", "PLAATS", "OVERIG",
 ];
 
 export function standaardHerkenners(opties: DetectieOpties = {}): Herkenner[] {
@@ -63,13 +63,17 @@ export function losOverlapOp(detecties: Detectie[]): Detectie[] {
   return gekozen.sort((a, b) => a.start - b.start);
 }
 
-export function detecteer(tekst: string, opties: DetectieOpties = {}): Detectie[] {
+/** Alle treffers van de eigen herkenners, nog met overlap. */
+export function alleTreffers(tekst: string, opties: DetectieOpties = {}): Detectie[] {
   if (!tekst) return [];
   const uit = new Set(opties.uit ?? []);
   const min = opties.minZekerheid ?? 0;
-  const alles = standaardHerkenners(opties)
+  return standaardHerkenners(opties)
     .filter((h) => !uit.has(h.type) || h.type === "TERM")
     .flatMap((h) => h.vind(tekst))
     .filter((d) => !uit.has(d.type) && d.zekerheid >= min);
-  return losOverlapOp(alles);
+}
+
+export function detecteer(tekst: string, opties: DetectieOpties = {}): Detectie[] {
+  return losOverlapOp(alleTreffers(tekst, opties));
 }

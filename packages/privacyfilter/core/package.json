@@ -6,6 +6,11 @@
   "description": "Maskeren, mapping en herstellen.",
   "type": "module",
   "main": "src/index.ts",
-  "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@privacy-lab/shared": "workspace:*" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@doccloak/core": "0.18.1",
+    "@privacy-lab/shared": "workspace:*"
+  }
 }

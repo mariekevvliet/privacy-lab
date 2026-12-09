@@ -11,6 +11,7 @@
     "preview": "vite preview --port 8862 --strictPort"
   },
   "dependencies": {
+    "@doccloak/core": "0.18.1",
     "@privacy-lab/dummydata-core": "workspace:*",
     "@privacy-lab/ner": "workspace:*",
     "@privacy-lab/privacyfilter-core": "workspace:*",

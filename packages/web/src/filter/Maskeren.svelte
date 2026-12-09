@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { detecteer, type Detectie, type PiiType, type Term } from "@privacy-lab/shared";
-  import { Sessie, leesWoordenlijst, maskeerTekst, formatWoordenlijst } from "@privacy-lab/privacyfilter-core";
+  import type { DetectedEntity } from "@doccloak/core";
+  import type { Detectie, PiiType, Term } from "@privacy-lab/shared";
+  import { Sessie, leesWoordenlijst, maskeerTekst, formatWoordenlijst, vindPersoonsgegevens } from "@privacy-lab/privacyfilter-core";
   import { app, bewaar, download, huidigeSessie, leesBestand, sessieGewijzigd } from "./staat.svelte";
   import { HANDMATIGE_TYPEN, TYPE_INFO } from "./typen";
   import { onMount } from "svelte";
-  import { nerUitkomsten } from "@privacy-lab/ner";
-  import { NER_MB, ner, nerStondAan, vindMetNer, zetNerAan, zetNerUit } from "./ner.svelte";
+  import { MODELLEN, kiesModel, ner, nerStondAan, vindMetNer, zetNerAan, zetNerUit } from "./ner.svelte";
 
   let { naarHerstellen }: { naarHerstellen: () => void } = $props();
 
@@ -20,7 +20,7 @@
   let melding = $state<{ soort: "goed" | "fout" | ""; tekst: string }>({ soort: "", tekst: "" });
   let sleep = $state(false);
   // Uitkomsten van het taalmodel horen bij precies één versie van de tekst.
-  let nerDetecties = $state<Detectie[]>([]);
+  let nerDetecties = $state<DetectedEntity[]>([]);
   let nerVoor = $state("");
 
   onMount(() => {
@@ -46,8 +46,8 @@
 
   function taalmodelAanzetten() {
     const ok = confirm(
-      `Het taalmodel is ongeveer ${NER_MB} MB en wordt eenmalig gedownload van Hugging Face (huggingface.co). ` +
-        "Daarna staat het in je browser en werkt het ook offline.\n\n" +
+      `${MODELLEN[ner.model].naam} is ongeveer ${MODELLEN[ner.model].mb} MB en wordt eenmalig gedownload van Hugging Face (huggingface.co). ` +
+        "Elk bestand wordt gecontroleerd met een vaste vingerafdruk (SHA-256). Daarna staat het in je browser en werkt het ook offline.\n\n" +
         "Alleen het model wordt gedownload. Je tekst gaat niet mee: het model draait op deze computer.\n\nDoorgaan?",
     );
     if (ok) zetNerAan();
@@ -56,7 +56,7 @@
   const sleutel = (d: Detectie) => `${d.start}:${d.eind}`;
   const termen = $derived([...leesWoordenlijst(app.woordenlijst), ...extraTermen]);
   const detecties = $derived(
-    tekst ? detecteer(tekst, { woordenlijst: termen, extra: nerVoor === tekst ? [nerUitkomsten(tekst, nerDetecties)] : [] }) : [],
+    tekst ? vindPersoonsgegevens(tekst, { woordenlijst: termen, taalmodel: nerVoor === tekst ? nerDetecties : [] }) : [],
   );
   const actief = $derived(detecties.filter((d) => !uitgezet.has(sleutel(d)) && !uitTypes.has(d.type)));
   const perType = $derived(
@@ -195,18 +195,30 @@
     <h2 id="markeringen-kop">Wat er gemaskeerd wordt</h2>
     <div class="nerblok klein" role="status">
       {#if ner.status === "uit"}
-        <span>Namen worden herkend met namenlijsten. Grondiger, ook ongewone namen, organisaties en plaatsen:</span>
+        <span>Namen worden herkend met namenlijsten. Grondiger, ook ongewone namen, organisaties, plaatsen en bedragen:</span>
         <button onclick={taalmodelAanzetten}>Taalmodel aanzetten</button>
-        <span class="zacht">eenmalig ongeveer {NER_MB} MB downloaden</span>
+        <span class="zacht">eenmalig ongeveer {MODELLEN[ner.model].mb} MB downloaden</span>
       {:else if ner.status === "laden"}
-        <span>Taalmodel laden… {ner.voortgang}%</span>
+        <span>{MODELLEN[ner.model].naam} laden… {ner.voortgang}%</span>
         <progress max="100" value={ner.voortgang}></progress>
       {:else if ner.status === "klaar"}
-        <span><strong>Taalmodel aan:</strong> herkent ook ongewone namen, organisaties en plaatsen. Het draait in je browser.</span>
+        <span><strong>Taalmodel aan ({MODELLEN[ner.model].naam}):</strong> herkent ook ongewone namen, organisaties en plaatsen. Het draait in je browser.</span>
         <button onclick={zetNerUit}>Uitzetten</button>
       {:else}
         <span class="fout">{ner.fout}</span>
         <button onclick={taalmodelAanzetten}>Opnieuw proberen</button>
+      {/if}
+      {#if ner.status !== "laden"}
+        <details class="modelkeuze">
+          <summary>Welk taalmodel?</summary>
+          {#each Object.entries(MODELLEN) as [id, m] (id)}
+            <label>
+              <input type="radio" name="model" checked={ner.model === id} onchange={() => kiesModel(id as keyof typeof MODELLEN)} />
+              <strong>{m.naam}</strong> ({m.mb} MB). {m.uitleg}
+            </label>
+          {/each}
+          <p class="zacht">Beide modellen en de code die ze draait komen uit <a href="https://github.com/WLojek/DocCloak.Core">DocCloak.Core</a>. Ze worden gedownload van een vaste versie en gecontroleerd met een SHA-256-vingerafdruk.</p>
+        </details>
       {/if}
     </div>
     {#if !tekst}
@@ -290,4 +302,7 @@
   .nerblok button { font-size: 0.85rem; padding: 0.2em 0.7em; }
   .nerblok progress { width: 10rem; }
   .nerblok .fout { color: var(--roze); }
+  .modelkeuze { flex-basis: 100%; }
+  .modelkeuze label { display: block; margin: 0.35rem 0; }
+  .modelkeuze p { margin: 0.4rem 0 0; }
 </style>

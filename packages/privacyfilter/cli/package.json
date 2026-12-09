@@ -10,6 +10,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@doccloak/core": "0.18.1",
     "@privacy-lab/ner": "workspace:*",
     "@privacy-lab/privacyfilter-core": "workspace:*",
     "@privacy-lab/shared": "workspace:*"

@@ -11,3 +11,4 @@ export {
   type VersleuteldeSessie,
 } from "./versleuteling.js";
 export { leesWoordenlijst, formatWoordenlijst } from "./woordenlijst.js";
+export { vindPersoonsgegevens, onsType, type VindOpties } from "./motor.js";

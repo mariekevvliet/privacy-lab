@@ -1,3 +1,5 @@
 # models
 
-Hier komt het lokale NER-model (fase 4). De map is gitignored; een download-script zet het model hier neer.
+Hier komen de taalmodellen voor `pfilter --ner` (BardS.ai EU PII of GLiNER PII Small, via DocCloak.Core).
+Download ze eenmalig met `pfilter model` of `pfilter model --klein`. Elk bestand wordt gecontroleerd met een vaste
+SHA-256-vingerafdruk. De map is gitignored.

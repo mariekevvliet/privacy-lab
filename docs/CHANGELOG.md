@@ -1,5 +1,14 @@
 # Changelog
 
+## DocCloak.Core als motor (2026-12-09)
+
+- De privacyfilter draait op [DocCloak.Core](https://github.com/WLojek/DocCloak.Core) 0.18.1 (Apache-2.0). Onze Nederlandse herkenners, namenlijsten en woordenlijst gaan samen met de regels van DocCloak.Core en de treffers van het taalmodel door hun pijplijn (`vindPersoonsgegevens` in `privacyfilter/core/src/motor.ts`).
+- Wat daardoor nieuw is: een gevonden naam of waarde wordt in de hele tekst opnieuw opgezocht (ook de achternaam alleen; Nederlandse achternamen die ook gewone woorden zijn, zoals "bakker", alleen met een hoofdletter); bij overlap wordt het restje van de verliezer ook gemaskeerd; creditcards, bedragen, API-sleutels en wachtwoorden, bedrijfsnamen met rechtsvorm en nummers met een label worden herkend. Nieuwe typen: CREDITCARD, BEDRAG, GEHEIM, OVERIG.
+- Terugzetten volgt DocCloak.Core: meer vormen herkend (`[EMAIL-1]`, `**[EMAIL_1]**`, `` `EMAIL_1` ``, `[EMAIL_1.]`, placeholders binnen haken met meer tekst), alleen bij een eenduidige match, en kaal in kleine letters (`email_1`) niet meer.
+- Taalmodel: het distilbert-model is vervangen door de modellen van DocCloak.Core, BardS.ai EU PII (279 MB, standaard) en GLiNER PII Small (83 MB). Downloads komen van een vaste versie en worden gecontroleerd met SHA-256. In de webapp kies je het model; `pfilter model --klein` voor het kleine.
+- Webapp: alleen de pijplijn van DocCloak.Core zit in de hoofdbundel; modellen en ONNX Runtime laden pas als je het taalmodel aanzet. Overbodige kopieën van de runtime (66 MB) worden niet meer meegeleverd. `NOTICE.txt` en de Apache-licentie staan in de gebouwde site.
+- Bronvermelding op de site, in de README en in `NOTICE` bijgewerkt.
+
 ## Fase 4b: taalmodel als knop (2026-12-02)
 
 - Nieuw pakket `@privacy-lab/ner`: namen, organisaties en plaatsen herkennen met `Xenova/distilbert-base-multilingual-cased-ner-hrl` (ONNX, ~135 MB, tien talen waaronder Nederlands) via transformers.js. Het model wordt pas geladen als je daarom vraagt; de uitkomst gaat als extra herkenner mee in `detecteer()`. Modelstukjes worden terug naar de tekst gebracht, opgerekt tot hele woorden en samengevoegd (persoon wint van organisatie bij aangrenzende stukken). Plaatsen krijgen lagere zekerheid.

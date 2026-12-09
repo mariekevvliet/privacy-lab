@@ -11,7 +11,8 @@ import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { detecteer, PII_TYPES, type Detectie, type Herkenner, type PiiType, type Term } from "@privacy-lab/shared";
+import type { DetectedEntity } from "@doccloak/core";
+import { PII_TYPES, type PiiType, type Term } from "@privacy-lab/shared";
 import {
   Sessie,
   exporteerSessie,
@@ -20,6 +21,7 @@ import {
   isVersleuteld,
   leesWoordenlijst,
   maskeerTekst,
+  vindPersoonsgegevens,
 } from "@privacy-lab/privacyfilter-core";
 
 const HULP = `pfilter — persoonsgegevens maskeren en terugzetten, volledig lokaal
@@ -28,7 +30,7 @@ Gebruik:
   pfilter mask   <bestand|->  [-o uit.txt] --sessie s.session.json [--woordenlijst w.txt] [--uit DATUM,IP] [--min 0.5]
   pfilter unmask <bestand|->  -o uit.txt   --sessie s.session.json [--strikt]
   pfilter scan   <bestand|->  [--woordenlijst w.txt] [--ner]  (toont typen en posities, nooit waarden)
-  pfilter model                                         (taalmodel eenmalig downloaden naar models/, ~135 MB)
+  pfilter model [--klein]                               (taalmodel eenmalig downloaden naar models/: 279 MB, of 83 MB met --klein)
   pfilter sessie export --sessie s.session.json -o s.pfsessie   (altijd versleuteld)
   pfilter sessie import <s.pfsessie> --sessie s.session.json
   pfilter sessie info   --sessie s.session.json                 (aantallen per type)
@@ -36,22 +38,24 @@ Gebruik:
 Wachtwoord voor export/import: omgevingsvariabele PFILTER_WACHTWOORD.
 Het sessiebestand bevat de echte waarden: bewaar het lokaal (*.session.json staat in .gitignore).
 Woordenlijst: één term per regel, optioneel "PERSOON: Jan de Vries", # voor commentaar.
---ner: namen, organisaties en plaatsen ook met het taalmodel herkennen (eerst "pfilter model").`;
+--ner: namen, organisaties, plaatsen en meer ook met het taalmodel herkennen (eerst "pfilter model").
+Herkenning en taalmodellen: DocCloak.Core (Apache-2.0, github.com/WLojek/DocCloak.Core), met eigen Nederlandse herkenners erbovenop.`;
 
-const MODELMAP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../models");
+const MODELMAP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../models/doccloak");
 
-/** Uitkomsten van het taalmodel als extra herkenner, of niets als --ner niet gegeven is. */
-async function taalmodel(aan: boolean | undefined, tekst: string): Promise<Herkenner[]> {
+/** Ruwe treffers van het taalmodel, of niets als --ner niet gegeven is. Neemt het grote model als dat er is. */
+async function taalmodel(aan: boolean | undefined, tekst: string): Promise<DetectedEntity[]> {
   if (!aan) return [];
-  const { laadNer, nerUitkomsten } = await import("@privacy-lab/ner");
-  let ner;
-  try {
-    ner = await laadNer({ modelMap: MODELMAP, downloadToegestaan: false });
-  } catch {
-    stop(`het taalmodel staat nog niet in ${MODELMAP}. Download het eenmalig met: pfilter model`);
+  const { laadTaalmodelUitMap } = await import("@privacy-lab/ner/node");
+  for (const id of ["bardsai", "gliner"] as const) {
+    try {
+      const m = await laadTaalmodelUitMap(id, MODELMAP);
+      return await m.vind(tekst);
+    } catch {
+      // volgende proberen
+    }
   }
-  const ds: Detectie[] = await ner.vind(tekst);
-  return [nerUitkomsten(tekst, ds)];
+  stop(`er staat nog geen taalmodel in ${MODELMAP}. Download het eenmalig met: pfilter model`);
 }
 
 function stop(melding: string, code = 1): never {
@@ -120,6 +124,7 @@ async function main() {
       min: { type: "string" },
       strikt: { type: "boolean" },
       ner: { type: "boolean" },
+      klein: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -133,9 +138,8 @@ async function main() {
   if (cmd === "mask") {
     const tekst = await leesInvoer(arg1);
     const s = await laadSessie(sessiePad);
-    const extra = await taalmodel(o.ner, tekst);
     const r = maskeerTekst(tekst, s, {
-      extra,
+      taalmodel: await taalmodel(o.ner, tekst),
       woordenlijst: await woordenlijst(o.woordenlijst),
       uit: typenLijst(o.uit),
       minZekerheid: o.min ? Number(o.min) : 0,
@@ -162,11 +166,12 @@ async function main() {
   }
 
   if (cmd === "model") {
-    const { laadNer, NER_MODEL, NER_GROOTTE_MB } = await import("@privacy-lab/ner");
-    process.stderr.write(`taalmodel ${NER_MODEL} (~${NER_GROOTTE_MB} MB) downloaden van Hugging Face naar ${MODELMAP}…\n`);
+    const { MODELLEN } = await import("@privacy-lab/ner");
+    const { laadTaalmodelUitMap } = await import("@privacy-lab/ner/node");
+    const id = o.klein ? "gliner" : "bardsai";
+    process.stderr.write(`taalmodel ${MODELLEN[id].naam} (~${MODELLEN[id].mb} MB) downloaden van Hugging Face naar ${MODELMAP}…\n`);
     let laatst = -10;
-    await laadNer({
-      modelMap: MODELMAP,
+    await laadTaalmodelUitMap(id, MODELMAP, {
       downloadToegestaan: true,
       voortgang: (p) => {
         if (p - laatst >= 10) {
@@ -175,13 +180,13 @@ async function main() {
         }
       },
     });
-    process.stderr.write("klaar. Gebruik nu --ner bij mask of scan; er is daarna geen internet meer nodig.\n");
+    process.stderr.write("klaar en gecontroleerd (SHA-256). Gebruik nu --ner bij mask of scan; er is daarna geen internet meer nodig.\n");
     return;
   }
 
   if (cmd === "scan") {
     const tekst = await leesInvoer(arg1);
-    const ds = detecteer(tekst, { woordenlijst: await woordenlijst(o.woordenlijst), extra: await taalmodel(o.ner, tekst) });
+    const ds = vindPersoonsgegevens(tekst, { woordenlijst: await woordenlijst(o.woordenlijst), taalmodel: await taalmodel(o.ner, tekst) });
     for (const d of ds) {
       const regel = tekst.slice(0, d.start).split("\n").length;
       process.stdout.write(`${d.type.padEnd(12)} regel ${String(regel).padStart(4)}  lengte ${String(d.tekst.length).padStart(3)}  zekerheid ${d.zekerheid.toFixed(2)}${d.reden ? `  (${d.reden})` : ""}\n`);

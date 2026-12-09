@@ -1,4 +1,5 @@
-import { PII_TYPES, detecteer, losOverlapOp, type Detectie, type DetectieOpties, type PiiType } from "@privacy-lab/shared";
+import { PII_TYPES, losOverlapOp, type Detectie, type PiiType } from "@privacy-lab/shared";
+import { vindPersoonsgegevens, type VindOpties } from "./motor.js";
 import type { Sessie } from "./sessie.js";
 
 export interface Vervanging {
@@ -15,7 +16,7 @@ export interface MaskeerResultaat {
   waarschuwingen: string[];
 }
 
-export interface MaskeerOpties extends DetectieOpties {
+export interface MaskeerOpties extends VindOpties {
   /** Gebruik deze detecties in plaats van zelf te detecteren (bijv. na aan/uit zetten in de webapp). */
   detecties?: Detectie[];
 }
@@ -31,7 +32,7 @@ export function maskeerTekst(tekst: string, sessie: Sessie, opties: MaskeerOptie
     );
   }
 
-  const detecties = losOverlapOp(opties.detecties ?? detecteer(tekst, opties));
+  const detecties = losOverlapOp(opties.detecties ?? vindPersoonsgegevens(tekst, opties));
   const vervangingen: Vervanging[] = [];
   let uit = "";
   let positie = 0;

@@ -14,7 +14,7 @@ const hier = path.dirname(fileURLToPath(import.meta.url));
 const MODELBRON = "https://huggingface.co https://*.huggingface.co https://*.hf.co";
 const CSP = [
   "default-src 'self'",
-  `connect-src 'self' ${MODELBRON}`,
+  `connect-src 'self' blob: ${MODELBRON}`, // blob: = het al gedownloade model uit de eigen cache inlezen
   "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
@@ -26,14 +26,38 @@ const CSP = [
   "object-src 'none'",
 ].join("; ");
 
+// De privacyfilter gebruikt van DocCloak.Core alleen de herkenningspijplijn (regels, overlap, doortrekken).
+// Het hoofdpakket haalt ook de taalmodellen en ONNX Runtime binnen; die horen pas te laden als iemand het
+// taalmodel aanzet. Daarom gaat de import vanuit privacyfilter-core rechtstreeks naar pipeline.js.
+function alleenPijplijn(): Plugin {
+  const pijplijn = path.join(realpathSync(path.resolve(hier, "../privacyfilter/core/node_modules/@doccloak/core")), "dist", "pipeline.js");
+  return {
+    name: "privacy-lab-alleen-pijplijn",
+    enforce: "pre",
+    resolveId(id, importer) {
+      if (id === "@doccloak/core" && importer && /privacyfilter\/core\/src\/motor\.ts$/.test(importer)) return pijplijn;
+      return null;
+    },
+    // Apache-2.0 vraagt de vermelding en de licentie mee te leveren met wie de code verspreidt.
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "NOTICE.txt", source: readFileSync(path.resolve(hier, "../../NOTICE")) });
+      this.emitFile({
+        type: "asset",
+        fileName: "LICENSE-DocCloak.Core.txt",
+        source: readFileSync(path.resolve(hier, "../../LICENSES/Apache-2.0-DocCloak.Core.txt")),
+      });
+    },
+  };
+}
+
 // De rekenmotor van het taalmodel (ONNX runtime). Wordt meegeleverd in ort/, maar alleen geladen als iemand
 // het taalmodel aanzet; hij zit daarom niet in de offline-voorraad die iedereen bij het eerste bezoek binnenhaalt.
-// jsep = met WebGPU, asyncify = zonder; de browser kiest zelf.
-const ORT_BESTANDEN = ["ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm", "ort-wasm-simd-threaded.asyncify.mjs", "ort-wasm-simd-threaded.asyncify.wasm"];
+// De gewone WASM-build van ONNX Runtime; die gebruiken de modellen van DocCloak.Core (BardS.ai en GLiNER).
+const ORT_BESTANDEN = ["ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"];
 function ortMap(): string {
-  // pnpm: transformers staat (via een link) naast zijn eigen afhankelijkheden, waaronder onnxruntime-web.
-  const tf = realpathSync(path.resolve(hier, "../ner/node_modules/@huggingface/transformers"));
-  return path.join(path.dirname(path.dirname(tf)), "onnxruntime-web", "dist");
+  // pnpm: DocCloak.Core staat (via een link) naast zijn eigen afhankelijkheden, waaronder onnxruntime-web.
+  const core = realpathSync(path.resolve(hier, "../ner/node_modules/@doccloak/core"));
+  return path.join(path.dirname(path.dirname(core)), "onnxruntime-web", "dist");
 }
 
 function bestandenIn(map: string, basis = map): string[] {
@@ -55,8 +79,11 @@ function ortRuntime(): Plugin {
         res.end(readFileSync(path.join(ortMap(), m[1]!)));
       });
     },
-    generateBundle() {
+    generateBundle(_opties, bundel) {
       for (const f of ORT_BESTANDEN) this.emitFile({ type: "asset", fileName: `ort/${f}`, source: readFileSync(path.join(ortMap(), f)) });
+      // ONNX Runtime verwijst zelf ook naar zijn .wasm-bestanden, waardoor Vite er kopieën van maakt. Die worden
+      // nooit gebruikt (de app wijst naar ort/), dus weg ermee: scheelt 66 MB op de server.
+      for (const naam of Object.keys(bundel)) if (/^assets\/ort-wasm.*\.wasm$/.test(naam)) delete bundel[naam];
     },
   };
 }
@@ -112,6 +139,6 @@ self.addEventListener("fetch", (e) => {
 
 export default defineConfig({
   base: "./",
-  plugins: [svelte(), ortRuntime(), offline()],
+  plugins: [svelte(), alleenPijplijn(), ortRuntime(), offline()],
   build: { target: "es2022", sourcemap: false, chunkSizeWarningLimit: 3000 }, // exceljs, faker en het taalmodel zijn groot; lokaal geen probleem
 });

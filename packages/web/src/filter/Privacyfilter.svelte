@@ -31,8 +31,8 @@
       plak je terug, en de echte waarden komen weer op hun plek. De koppeling tussen plaatsvervanger en echte waarde blijft in deze browser.
     </p>
     <p class="let-op">
-      <strong>Let op:</strong> dit is nog steeds je echte tekst. Alleen de persoonsgegevens zijn verborgen; bedragen, datums en alle andere
-      inhoud blijven staan. Wil je iets om veilig te delen, gebruik dan de Dummydatabouwer.
+      <strong>Let op:</strong> dit is nog steeds je echte tekst. Alleen wat herkend wordt als persoonsgegeven, bedrag,
+      datum, nummer of wachtwoord is verborgen; wat er over iemand gezegd wordt, blijft staan. Wil je iets om veilig te delen, gebruik dan de Dummydatabouwer.
     </p>
     <ul class="status klein" aria-label="Status">
       <li><span class="stip aan"></span>{aantal} {aantal === 1 ? "waarde" : "waarden"} in de sessie</li>

@@ -14,6 +14,10 @@ export const PII_TYPES = [
   "IP",
   "URL",
   "ID",
+  "CREDITCARD",
+  "BEDRAG",
+  "GEHEIM",
+  "OVERIG",
   "TERM",
 ] as const;
 
@@ -29,7 +33,8 @@ export interface Detectie {
   genormaliseerd: string;
   /** 0..1. Onder ~0.8 is het een twijfelgeval dat de gebruiker moet bevestigen. */
   zekerheid: number;
-  bron: "regex" | "lijst" | "kolom" | "ner";
+  /** regex/lijst/kolom: eigen herkenners; doccloak: regel uit DocCloak.Core; ner: taalmodel; doorgetrokken: elders in de tekst al gevonden. */
+  bron: "regex" | "lijst" | "kolom" | "ner" | "doccloak" | "doorgetrokken";
   reden?: string;
 }
 
