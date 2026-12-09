@@ -7,6 +7,7 @@
   const vanHash = (): Route => (location.hash === "#filter" ? "filter" : location.hash === "#dummy" ? "dummy" : "start");
   let route = $state<Route>(vanHash());
   let offlineKlaar = $state(false);
+  let nieuweVersie = $state(false);
 
   onMount(() => {
     const bij = () => {
@@ -14,7 +15,14 @@
       window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", bij);
-    if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then(() => (offlineKlaar = true));
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.ready.then(() => (offlineKlaar = true));
+      // Neemt een nieuwe versie het over terwijl deze pagina open staat, dan horen pagina en bestanden niet meer bij elkaar.
+      const hadVersie = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (hadVersie) nieuweVersie = true;
+      });
+    }
     return () => window.removeEventListener("hashchange", bij);
   });
 </script>
@@ -30,6 +38,14 @@
       <li><span class="stip aan"></span>Niets wordt geüpload</li>
     </ul>
   </header>
+
+  {#if nieuweVersie}
+    <div class="nieuw" role="status">
+      <span>Er staat een nieuwe versie van Privacy-lab klaar.</span>
+      <button class="hoofd" onclick={() => location.reload()}>Herladen</button>
+      <span class="klein zacht">Je ingevoerde tekst gaat dan verloren; kopieer hem eerst als je hem wilt houden.</span>
+    </div>
+  {/if}
 
   <nav class="hoofdnav" aria-label="Kies een onderdeel">
     <a href="#start" aria-current={route === "start" ? "page" : undefined}>Start</a>
@@ -81,6 +97,28 @@
         verbinding maken: Hugging Face, en alleen om het taalmodel te downloaden als jij dat in de privacyfilter aanzet.
         Dat staat vast in de Content-Security-Policy van de pagina, die je in de ontwikkelaarstools van je browser kunt nakijken.
       </p>
+
+      <h3 class="verschilkop">Waar komt dit vandaan?</h3>
+      <div class="herkomst">
+        <p>
+          Privacy-lab is gebaseerd op het idee van <a href="https://privacymaker.app">Privacy Maker</a>, een gratis open-source tool die
+          weer voortbouwt op <a href="https://github.com/WLojek/DocCloak">DocCloak</a>. Met die tools plak je een tekst of upload je een
+          document. De tool zoekt namen, e-mailadressen, telefoonnummers en andere persoonsgegevens en vervangt ze door labels als
+          <code>[PERSON_1]</code>. Die tekst geef je aan ChatGPT, Claude of een andere AI-assistent. Het antwoord plak je terug, en de tool
+          zet de echte namen weer op hun plek. Alles gebeurt in je eigen browser; er gaat niets naar een server.
+        </p>
+        <p>
+          Die werkwijze heb ik overgenomen, en een paar ideeën: labels waarin staat wat voor gegeven het was, terugzetten ook als de AI een
+          label een beetje verandert, een eigen woordenlijst, en het taalmodel pas downloaden als je daar zelf voor kiest. De code is
+          nieuw geschreven; er is niets uit Privacy Maker of DocCloak gekopieerd.
+        </p>
+        <p>
+          Anders dan die tools is Privacy-lab gericht op Nederlandse gegevens (BSN, KvK, kenteken, Nederlandse namen), vindt hij namen ook
+          zonder taalmodel, is de opgeslagen vervangingstabel altijd versleuteld, en heeft hij een tweede kant: de Dummydatabouwer.
+          DocCloak kan op dit moment meer met bestanden, zoals PDF's, scans en Word met opmaak. De volledige vergelijking staat in de
+          <a href="https://github.com/mariekevvliet/privacy-lab#waar-het-op-voortbouwt">README</a>.
+        </p>
+      </div>
     </section>
   {/if}
 
@@ -89,11 +127,8 @@
       Privacy-lab · open source (EUPL-1.2) · <a href="https://github.com/mariekevvliet/privacy-lab">broncode en uitleg op GitHub</a>
     </p>
     <p>
-      Het idee komt van <a href="https://privacymaker.app">Privacy Maker</a>, dat gebaseerd is op
-      <a href="https://github.com/WLojek/DocCloak">DocCloak</a>. Privacy-lab neemt daar geen code van over: het is opnieuw opgebouwd,
-      gericht op Nederlandse gegevens, met namenlijsten die zonder download werken, een versleutelde export van de vervangingstabel
-      en de Dummydatabouwer voor nepdata. Wat er precies anders is, staat in de
-      <a href="https://github.com/mariekevvliet/privacy-lab#waar-het-op-voortbouwt">README</a>.
+      Gebaseerd op het idee van <a href="https://privacymaker.app">Privacy Maker</a> en <a href="https://github.com/WLojek/DocCloak">DocCloak</a>;
+      zie "Waar komt dit vandaan?" op de startpagina.
     </p>
   </footer>
 </div>
@@ -109,6 +144,7 @@
   .status li { display: flex; align-items: center; gap: 0.45rem; }
   .stip { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--lijn); border: 1.5px solid var(--zacht); }
   .stip.aan { background: var(--teal); border-color: var(--teal); }
+  .nieuw { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; background: #e9f4f2; border-left: 5px solid var(--teal); border-radius: 6px; padding: 0.6rem 0.9rem; }
   .hoofdnav { display: flex; gap: 0.3rem; flex-wrap: wrap; border-bottom: 2px solid var(--blauw); }
   .hoofdnav a { padding: 0.5em 1.1em; border-radius: 6px 6px 0 0; font-weight: 800; font-stretch: 75%; font-size: 1.1rem; color: var(--blauw); text-decoration: none; }
   .hoofdnav a:hover { background: #ece8dd; }
@@ -124,6 +160,8 @@
   .vraag { font-weight: 700; }
   .knop { justify-self: start; margin-top: 0.4rem; font-weight: 800; color: var(--k); }
   .verschilkop { margin-top: 1.6rem; }
+  .herkomst p { max-width: 52rem; }
+  .herkomst a { color: var(--teal); }
   .verschil { background: var(--vlak); }
   .verschil th[scope="row"] { width: 13rem; }
   footer { margin-top: 1.5rem; }

@@ -4,6 +4,16 @@ Synthetische data met dezelfde vorm als je echte data, zonder één echt record.
 
 Onderdeel van privacy-lab. In de [webapp](https://mariekevvliet.github.io/privacy-lab/#dummy) kies je op het startscherm **Dummydatabouwer**.
 
+## Waarvoor wel en niet
+
+**Wel voor:** een dashboard, rapport of tool bouwen en testen met je echte kolommen en categorieën; laten zien hoe iets
+werkt zonder echte mensen; een collega of AI-assistent laten meebouwen die je echte gegevens niet mag zien.
+
+**Niet voor:** analyse of onderzoek. Wat je in de nepdata vindt, geldt niet voor je echte gegevens. Totalen, gemiddelden
+en verbanden zijn nagebootst, niet gemeten. Elke kolom lijkt op zichzelf op het origineel, en een paar verbanden tussen
+kolommen worden nagebootst (getallen die samen op- en neergaan, categorieën die vaak samen voorkomen); andere gaan
+verloren, zoals het verband tussen een categorie en een bedrag.
+
 ## Waarom
 
 Je wilt een tool bouwen op echte data, of met een AI-assistent uitzoeken hoe je een dataset aanpakt. Maar in die data

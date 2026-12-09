@@ -194,6 +194,29 @@
       dezelfde soort waarden en dezelfde verhoudingen, maar waarin alle mensen verzonnen zijn. Daarop kun je veilig bouwen, testen of het delen.
       Er is geen weg terug naar je echte gegevens.
     </p>
+    <div class="waarvoor">
+      <div class="wel">
+        <h3>Wel voor</h3>
+        <ul>
+          <li>een dashboard, rapport of tool bouwen en testen met je echte kolommen en categorieën</li>
+          <li>laten zien hoe iets werkt, zonder dat er echte mensen in staan</li>
+          <li>een collega of AI-assistent laten meebouwen die je echte gegevens niet mag zien</li>
+        </ul>
+      </div>
+      <div class="niet">
+        <h3>Niet voor</h3>
+        <ul>
+          <li>analyse of onderzoek: wat je in de nepdata vindt, geldt niet voor je echte gegevens</li>
+          <li>cijfers rapporteren: totalen, gemiddelden en verbanden zijn nagebootst, niet gemeten</li>
+        </ul>
+      </div>
+    </div>
+    <p class="klein patronen">
+      <strong>En de patronen in je data?</strong> Elke kolom lijkt op zichzelf op het origineel: dezelfde categorieën in ongeveer dezelfde
+      verhouding, getallen en datums met ongeveer dezelfde spreiding. Zo ziet een dashboard er echt uit. Een paar verbanden tussen kolommen
+      worden ook nagebootst (getallen die samen op- en neergaan, categorieën die vaak samen voorkomen); andere gaan verloren, zoals het verband
+      tussen een categorie en een bedrag. Ga er dus niet van uit dat een patroon in de nepdata ook in je echte data zit, of andersom.
+    </p>
   </section>
 
   <section class="paneel uitleg" aria-labelledby="uitleg-kop">
@@ -438,6 +461,13 @@
   .onderdeel > * { min-width: 0; }
   .intro { font-size: 1.05rem; max-width: 52rem; margin: 0; }
   .onderdeelkop h2 { margin-bottom: 0.4rem; }
+  .waarvoor { display: grid; gap: 0.8rem 1.2rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); margin: 0.9rem 0 0.6rem; }
+  .waarvoor > div { border-left: 4px solid var(--k); padding: 0.2rem 0 0.2rem 0.8rem; }
+  .waarvoor .wel { --k: var(--teal); }
+  .waarvoor .niet { --k: var(--roze); }
+  .waarvoor h3 { font-size: 1rem; margin: 0 0 0.25rem; }
+  .waarvoor ul { margin: 0; padding-left: 1.1rem; }
+  .patronen { max-width: 52rem; margin: 0.4rem 0 0; }
   .uitleg h2 { margin-bottom: 0.6rem; }
   .drie { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
   .drie h3 { font-size: 1rem; margin-bottom: 0.3rem; }

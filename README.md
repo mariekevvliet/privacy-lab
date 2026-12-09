@@ -11,7 +11,9 @@ Eén tool met twee onderdelen:
   daarna terug: de echte waarden komen weer op hun plek.
 - **Dummydatabouwer.** Je wilt een tool bouwen of testen op data die op de jouwe lijkt, of iets delen zonder echte gegevens.
   Uit je Excel-, CSV- of JSON-bestand maakt hij een nieuw bestand met dezelfde kolommen en verhoudingen, maar met
-  verzonnen mensen.
+  verzonnen mensen. Bedoeld om een dashboard, rapport of tool te bouwen met je echte kolommen en categorieën. Niet voor
+  analyse: wat je in de nepdata vindt, geldt niet voor je echte gegevens. Elke kolom lijkt op zichzelf op het origineel,
+  en een paar verbanden tussen kolommen worden nagebootst; andere gaan verloren.
 
 ## Het verschil
 
@@ -29,15 +31,24 @@ aanzet (zie hieronder).
 
 ## Waar het op voortbouwt
 
-Het idee komt van [Privacy Maker](https://privacymaker.app) ([broncode](https://github.com/RemseyMailjard/privacy-maker)),
-dat gebaseerd is op [DocCloak](https://github.com/WLojek/DocCloak). Beide halen persoonsgegevens uit een tekst of document
-voordat je die aan een AI-assistent geeft, en zetten de echte waarden daarna terug in het antwoord. Alles in de browser,
-met plaatsvervangers als `[PERSON_1]`. Die werkwijze heb ik als voorbeeld genomen: lokaal maskeren, de AI laten werken,
-terugzetten, en tijdens het maskeren geen verbinding naar buiten.
+Privacy-lab is gebaseerd op het idee van [Privacy Maker](https://privacymaker.app)
+([broncode](https://github.com/RemseyMailjard/privacy-maker)), een gratis open-source tool die weer voortbouwt op
+[DocCloak](https://github.com/WLojek/DocCloak).
 
-Ik heb geen code overgenomen. Privacy-lab is opnieuw opgebouwd, zodat ik zelf de licentie kon kiezen (EUPL-1.2; beide
-voorbeelden gebruiken AGPL-3.0) en het kon richten op wat ik nodig had: Nederlandse gegevens, Excel-bestanden en
-nepdata om tools op te bouwen.
+Met die tools plak je een tekst of upload je een document. De tool zoekt namen, e-mailadressen, telefoonnummers en andere
+persoonsgegevens en vervangt ze door labels als `[PERSON_1]`. Die tekst geef je aan ChatGPT, Claude of een andere
+AI-assistent. Het antwoord plak je terug, en de tool zet de echte namen weer op hun plek. Alles gebeurt in je eigen
+browser; er gaat niets naar een server.
+
+Die werkwijze heb ik overgenomen, en een paar ideeën:
+- labels waarin staat wat voor gegeven het was (`[PERSOON_1]`, `[EMAIL_1]`), zodat de AI nog snapt waar het over gaat;
+- terugzetten ook als de AI een label een beetje verandert (`[persoon_1]`, `PERSOON_1`);
+- een eigen woordenlijst met termen die altijd gemaskeerd worden;
+- het taalmodel pas downloaden als je daar zelf voor kiest.
+
+De code is nieuw geschreven; er is niets uit Privacy Maker of DocCloak gekopieerd. Daardoor kon ik zelf de licentie
+kiezen (EUPL-1.2; beide voorbeelden gebruiken AGPL-3.0) en het richten op wat ik nodig had: Nederlandse gegevens,
+Excel-bestanden en nepdata om tools op te bouwen.
 
 ### Wat anders is
 
