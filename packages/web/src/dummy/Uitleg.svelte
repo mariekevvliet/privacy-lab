@@ -53,7 +53,8 @@
     <li><strong>Hoeveel cellen leeg zijn</strong>, en of de kolom een formule bevat.</li>
   </ul>
 
-  <h4>Samenhang</h4>
+  <h4>Samenhang (standaard uit)</h4>
+  <p>Alleen koppelingen tussen tabbladen worden altijd gemeten. De andere twee pas als je "Verbanden nabootsen" aanzet.</p>
   <ul>
     <li><strong>Tussen getallen en datums:</strong> hoe sterk ze samen op- en neergaan (een correlatie op basis van de volgorde van de waarden).</li>
     <li><strong>Tussen categorieën:</strong> welke combinaties vaak samen voorkomen, als de samenhang de moeite waard is (Cramér's V vanaf 0,1). Combinaties die minder dan 5 keer voorkomen worden weggelaten.</li>
@@ -69,8 +70,8 @@
 
   <h3>2. Nepdata maken</h3>
   <ul>
-    <li><strong>Getallen en datums:</strong> voor elke rij worden nieuwe waarden getrokken uit de gemeten verdeling. Samenhangende kolommen worden samen getrokken (een zogeheten Gaussian copula), zodat bijvoorbeeld grote bedragen en hoge aantallen nog steeds samen voorkomen.</li>
-    <li><strong>Categorieën:</strong> getrokken volgens de gemeten verhouding; als twee categorieën samenhangen, de tweede afhankelijk van de eerste.</li>
+    <li><strong>Getallen en datums:</strong> voor elke rij worden nieuwe waarden getrokken uit de gemeten verdeling. Staat "Verbanden nabootsen" aan, dan worden samenhangende kolommen samen getrokken (een zogeheten Gaussian copula), zodat bijvoorbeeld grote bedragen en hoge aantallen nog steeds samen voorkomen.</li>
+    <li><strong>Categorieën:</strong> getrokken volgens de gemeten verhouding; met "Verbanden nabootsen" aan: als twee categorieën samenhangen, de tweede afhankelijk van de eerste.</li>
     <li><strong>Persoonsgegevens:</strong> verzonnen met <a href="https://fakerjs.dev">Faker</a> (Nederlands) en eigen generators, in dezelfde vorm: een BSN haalt de elfproef, een IBAN klopt, een e-mailadres past bij de naam en staat op example.com, .net of .org, zodat het nooit van een echt persoon is.</li>
     <li><strong>Unieke codes:</strong> nieuwe nummers met hetzelfde voorvoegsel en evenveel cijfers.</li>
     <li><strong>Verwijzingen:</strong> naar een bestaande nep-rij in het andere tabblad, met ongeveer hetzelfde aantal per rij als in het origineel.</li>
@@ -94,7 +95,7 @@
 
   <h3>Wat (nog) niet kan</h3>
   <ul>
-    <li>Samenhang tussen getallen en categorieën gaat verloren: als segment Goud in het echt hogere bedragen heeft, zie je dat in de nepdata niet terug.</li>
+    <li>Ook met "Verbanden nabootsen" aan gaat de samenhang tussen getallen en categorieën verloren: als segment Goud in het echt hogere bedragen heeft, zie je dat in de nepdata niet terug.</li>
     <li>Lange tekst wordt Latijnse opvultekst.</li>
     <li>Formules die naar andere tabbladen verwijzen rekent Excel zelf uit bij openen.</li>
     <li>Van de opmaak gaan alleen getalnotatie en verborgen kolommen en tabbladen mee.</li>

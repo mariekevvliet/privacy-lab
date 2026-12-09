@@ -94,6 +94,12 @@ export interface ProfielOpties {
   k?: number;
   /** Tabellen hernoemen, bijv. als er een naam in een tabbladnaam staat. */
   hernoem?: Record<string, string>;
+  /**
+   * Verbanden tussen kolommen meten (correlaties tussen getallen, kruistabellen tussen categorieën), zodat de
+   * generator ze kan nabootsen. Standaard uit: voor dashboards en tools is het niet nodig, en zonder komt er
+   * minder van je echte data in het profiel. Koppelingen tussen tabbladen en formules worden altijd gemeten.
+   */
+  samenhang?: boolean;
 }
 
 const DAG = 86_400_000;
@@ -413,9 +419,9 @@ export function profileer(bron: Bron, opties: ProfielOpties = {}): Profiel {
   const tabellen: TabelProfiel[] = bron.tabellen.map((t, i) => {
     const tp: TabelProfiel = { naam: namen[i]!, rijen: t.rijen, kolommen: profielen[i]! };
     if (t.verborgen) tp.verborgen = true;
-    const c = correlaties(t, profielen[i]!);
+    const c = opties.samenhang ? correlaties(t, profielen[i]!) : undefined;
     if (c) tp.correlaties = c;
-    const kt = kruistabellen(t, profielen[i]!, k);
+    const kt = opties.samenhang ? kruistabellen(t, profielen[i]!, k) : [];
     if (kt.length) tp.kruistabellen = kt;
     return tp;
   });

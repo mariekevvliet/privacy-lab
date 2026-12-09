@@ -26,7 +26,9 @@ Profileren (kijken wat er in je bestand zit):
 
 Nepdata maken:
   dummy synth <bestand.xlsx|.csv|.json|profile.json> [-o map] [--seed 1] [--schaal 2] [--rijen 10000 | --rijen "Tabel=N,..."]
-              [--formaat xlsx,csv,json] [--k 5] [--hernoem "Oud=Nieuw,..."]
+              [--formaat xlsx,csv,json] [--k 5] [--hernoem "Oud=Nieuw,..."] [--samenhang]
+
+  --samenhang ook verbanden tussen kolommen meten en nabootsen (standaard uit: elke kolom los)
 
   Geef je de echte data, dan wordt die eerst geprofileerd en wordt de uitvoer ertegen gecontroleerd
   (geen echte rijen, afstand tot echte rijen, zeldzame combinaties, verdeling per kolom).
@@ -60,6 +62,7 @@ async function main() {
       schema: { type: "string" },
       k: { type: "string" },
       hernoem: { type: "string" },
+      samenhang: { type: "boolean" },
       seed: { type: "string" },
       schaal: { type: "string" },
       rijen: { type: "string" },
@@ -89,7 +92,7 @@ async function main() {
     profiel = misschienProfiel as Profiel;
   } else {
     echt = await leesTabelBestand(pad, ruw);
-    profiel = profileer(echt, { k, hernoem });
+    profiel = profileer(echt, { k, hernoem, samenhang: o.samenhang ?? false });
   }
 
   if (cmd === "profile") {

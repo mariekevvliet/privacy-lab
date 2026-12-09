@@ -12,8 +12,9 @@ Eén tool met twee onderdelen:
 - **Dummydatabouwer.** Je wilt een tool bouwen of testen op data die op de jouwe lijkt, of iets delen zonder echte gegevens.
   Uit je Excel-, CSV- of JSON-bestand maakt hij een nieuw bestand met dezelfde kolommen en verhoudingen, maar met
   verzonnen mensen. Bedoeld om een dashboard, rapport of tool te bouwen met je echte kolommen en categorieën. Niet voor
-  analyse: wat je in de nepdata vindt, geldt niet voor je echte gegevens. Elke kolom lijkt op zichzelf op het origineel,
-  en een paar verbanden tussen kolommen worden nagebootst; andere gaan verloren.
+  analyse: wat je in de nepdata vindt, geldt niet voor je echte gegevens. Elke kolom lijkt op zichzelf op het origineel;
+  verbanden tussen kolommen gaan standaard verloren (alleen koppelingen tussen tabbladen en formules blijven). Met
+  "Verbanden nabootsen" of `--samenhang` kun je een deel ervan toch laten nabootsen.
 
 ## Het verschil
 

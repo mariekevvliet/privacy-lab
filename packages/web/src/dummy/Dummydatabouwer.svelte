@@ -58,13 +58,14 @@
   /** Een profile.json van iemand anders: genereren kan, controleren niet. */
   let geladenProfiel = $state<Profiel | null>(null);
   let k = $state(5);
+  let samenhang = $state(false);
   let hernoem = $state<Record<string, string>>({});
   let fout = $state("");
   let melding = $state("");
   let bezig = $state(false);
   let sleep = $state(false);
 
-  const profiel = $derived(bron ? profileer(bron, { k: Math.max(1, Math.round(k) || 5), hernoem: schoon(hernoem) }) : geladenProfiel);
+  const profiel = $derived(bron ? profileer(bron, { k: Math.max(1, Math.round(k) || 5), hernoem: schoon(hernoem), samenhang }) : geladenProfiel);
   const schema = $derived(profiel ? schemaVoorAI(profiel) : "");
 
   function schoon(h: Record<string, string>) {
@@ -207,15 +208,16 @@
         <h3>Niet voor</h3>
         <ul>
           <li>analyse of onderzoek: wat je in de nepdata vindt, geldt niet voor je echte gegevens</li>
-          <li>cijfers rapporteren: totalen, gemiddelden en verbanden zijn nagebootst, niet gemeten</li>
+          <li>cijfers rapporteren: totalen en gemiddelden zijn nagebootst, niet gemeten</li>
         </ul>
       </div>
     </div>
     <p class="klein patronen">
       <strong>En de patronen in je data?</strong> Elke kolom lijkt op zichzelf op het origineel: dezelfde categorieën in ongeveer dezelfde
-      verhouding, getallen en datums met ongeveer dezelfde spreiding. Zo ziet een dashboard er echt uit. Een paar verbanden tussen kolommen
-      worden ook nagebootst (getallen die samen op- en neergaan, categorieën die vaak samen voorkomen); andere gaan verloren, zoals het verband
-      tussen een categorie en een bedrag. Ga er dus niet van uit dat een patroon in de nepdata ook in je echte data zit, of andersom.
+      verhouding, getallen en datums met ongeveer dezelfde spreiding. Zo ziet een dashboard er echt uit. Verbanden tussen kolommen gaan
+      standaard verloren: elke kolom wordt los gemaakt, dus of een hoog bedrag vaker bij segment Goud hoort, zie je in de nepdata niet terug.
+      Alleen koppelingen tussen tabbladen en formules blijven, omdat een dashboard die nodig heeft. Wil je toch een paar verbanden
+      nabootsen, zet dat dan aan bij stap 2.
     </p>
   </section>
 
@@ -234,7 +236,7 @@
       <div>
         <h3>Wordt nieuw, met dezelfde verdeling</h3>
         <ul>
-          <li>getallen en datums: elke waarde is nieuw, maar gemiddelde, spreiding en samenhang lijken op het origineel</li>
+          <li>getallen en datums: elke waarde is nieuw, maar gemiddelde en spreiding lijken op het origineel</li>
           <li>elke rij is nieuw gemaakt; er worden geen echte rijen door elkaar gehusseld</li>
         </ul>
       </div>
@@ -294,6 +296,15 @@
             Hoger = voorzichtiger, lager = meer detail. Weet je het niet, laat 5 staan.
           </p>
           <label class="inline">Kleinste groep <input type="number" min="1" max="50" bind:value={k} /></label>
+        </details>
+        <details class="klein">
+          <summary>Instelling: verbanden tussen kolommen nabootsen (nu {samenhang ? "aan" : "uit"})</summary>
+          <p>
+            Standaard wordt elke kolom los gemaakt. Zet je dit aan, dan meet hij ook welke getallen samen op- en neergaan en welke
+            categorieën vaak samen voorkomen, en bootst hij dat na. Dat komt dan ook in het profiel. Voor een dashboard of tool is het
+            meestal niet nodig.
+          </p>
+          <label class="vinkje"><input type="checkbox" bind:checked={samenhang} /> Verbanden nabootsen</label>
         </details>
       {/if}
     </section>

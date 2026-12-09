@@ -118,17 +118,27 @@ describe("genereer: verdelingen en samenhang", () => {
     team: (i) => (regio[i] === "noord" ? faker.helpers.weightedArrayElement([{ value: "A", weight: 9 }, { value: "B", weight: 1 }]) : "B"),
     status: () => faker.helpers.weightedArrayElement([{ value: "open", weight: 6 }, { value: "dicht", weight: 3 }, { value: "wacht", weight: 1 }]),
   });
-  const p = profileer(bron);
+  const p = profileer(bron, { samenhang: true });
+  const zonder = genereer(profileer(bron), { seed: 5 });
   const s = genereer(p, { seed: 5 });
   const rapport = controleer(bron, s, p);
 
   it("houdt de correlatie tussen getallen vast (copula)", () => {
-    const c = profileer(s).tabellen[0]!.correlaties!;
+    const c = profileer(s, { samenhang: true }).tabellen[0]!.correlaties!;
     expect(c.matrix[0]![1]!).toBeGreaterThan(0.85);
   });
 
+  it("zonder samenhang (standaard) gaan verbanden verloren, maar blijven de verdelingen per kolom", () => {
+    const p2 = profileer(zonder, { samenhang: true });
+    expect(Math.abs(p2.tabellen[0]!.correlaties!.matrix[0]![1]!)).toBeLessThan(0.15);
+    expect(p2.tabellen[0]!.kruistabellen ?? []).toEqual([]);
+    const r = controleer(bron, zonder, profileer(bron));
+    const x = r.tabellen[0]!.kolommen.find((k) => k.naam === "x")!;
+    expect(x.ks!).toBeLessThan(0.06);
+  });
+
   it("houdt samenhang tussen categorieën vast", () => {
-    const kt = profileer(s).tabellen[0]!.kruistabellen!.find((k) => k.a === "regio" && k.b === "team");
+    const kt = profileer(s, { samenhang: true }).tabellen[0]!.kruistabellen!.find((k) => k.a === "regio" && k.b === "team");
     expect(kt!.cramersV).toBeGreaterThan(0.5);
   });
 

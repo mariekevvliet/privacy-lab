@@ -126,7 +126,11 @@ function maakBron(n: number, kolommen: Record<string, (i: number) => Celwaarde>)
 }
 
 describe("profileer: relaties binnen een tabel", () => {
-  it("meet correlaties tussen getallen (normal scores)", () => {
+  it("meet standaard geen verbanden tussen kolommen", () => {
+    expect(profiel.tabellen.every((t) => t.correlaties === undefined && t.kruistabellen === undefined)).toBe(true);
+  });
+
+  it("meet correlaties tussen getallen (normal scores) als samenhang aan staat", () => {
     faker.seed(3);
     const xs = Array.from({ length: 500 }, () => faker.number.float({ min: 0, max: 100 }));
     const p = profileer(
@@ -135,6 +139,7 @@ describe("profileer: relaties binnen een tabel", () => {
         y: (i) => 2 * xs[i]! + faker.number.float({ min: -5, max: 5 }),
         z: () => faker.number.float({ min: 0, max: 1 }),
       }),
+      { samenhang: true },
     );
     const c = p.tabellen[0]!.correlaties!;
     expect(c.kolommen).toEqual(["x", "y", "z"]);
@@ -151,6 +156,7 @@ describe("profileer: relaties binnen een tabel", () => {
         regio: (i) => a[i]!,
         team: (i) => (a[i] === "noord" ? faker.helpers.weightedArrayElement([{ value: "A", weight: 9 }, { value: "B", weight: 1 }]) : "B"),
       }),
+      { samenhang: true },
     );
     const kt = p.tabellen[0]!.kruistabellen!;
     expect(kt).toHaveLength(1);
