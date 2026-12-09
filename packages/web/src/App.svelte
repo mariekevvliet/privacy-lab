@@ -84,7 +84,18 @@
     </section>
   {/if}
 
-  <footer class="klein zacht">Privacy-lab · open source (EUPL-1.2) · <a href="https://github.com/mariekevvliet/privacy-lab">broncode en uitleg op GitHub</a></footer>
+  <footer class="klein zacht">
+    <p>
+      Privacy-lab · open source (EUPL-1.2) · <a href="https://github.com/mariekevvliet/privacy-lab">broncode en uitleg op GitHub</a>
+    </p>
+    <p>
+      Het idee komt van <a href="https://privacymaker.app">Privacy Maker</a>, dat gebaseerd is op
+      <a href="https://github.com/WLojek/DocCloak">DocCloak</a>. Privacy-lab neemt daar geen code van over: het is opnieuw opgebouwd,
+      gericht op Nederlandse gegevens, met namenlijsten die zonder download werken, een versleutelde export van de vervangingstabel
+      en de Dummydatabouwer voor nepdata. Wat er precies anders is, staat in de
+      <a href="https://github.com/mariekevvliet/privacy-lab#waar-het-op-voortbouwt">README</a>.
+    </p>
+  </footer>
 </div>
 
 <style>
@@ -117,4 +128,5 @@
   .verschil th[scope="row"] { width: 13rem; }
   footer { margin-top: 1.5rem; }
   footer a { color: inherit; }
+  footer p { max-width: 52rem; margin: 0.3rem 0; }
 </style>

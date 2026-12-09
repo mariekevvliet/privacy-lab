@@ -27,6 +27,35 @@ Beide draaien helemaal lokaal: in de browser (werkt offline) of op de commandore
 heen gestuurd. De pagina mag alleen verbinding maken met Hugging Face, en doet dat alleen als je zelf het taalmodel
 aanzet (zie hieronder).
 
+## Waar het op voortbouwt
+
+Het idee komt van [Privacy Maker](https://privacymaker.app) ([broncode](https://github.com/RemseyMailjard/privacy-maker)),
+dat gebaseerd is op [DocCloak](https://github.com/WLojek/DocCloak). Beide halen persoonsgegevens uit een tekst of document
+voordat je die aan een AI-assistent geeft, en zetten de echte waarden daarna terug in het antwoord. Alles in de browser,
+met plaatsvervangers als `[PERSON_1]`. Die werkwijze heb ik als voorbeeld genomen: lokaal maskeren, de AI laten werken,
+terugzetten, en tijdens het maskeren geen verbinding naar buiten.
+
+Ik heb geen code overgenomen. Privacy-lab is opnieuw opgebouwd, zodat ik zelf de licentie kon kiezen (EUPL-1.2; beide
+voorbeelden gebruiken AGPL-3.0) en het kon richten op wat ik nodig had: Nederlandse gegevens, Excel-bestanden en
+nepdata om tools op te bouwen.
+
+### Wat anders is
+
+| | Privacy Maker en DocCloak | Privacy-lab |
+|---|---|---|
+| Gericht op | Engels en zeven andere Europese talen, met regels voor nummers uit negentien landen, waaronder Nederland | Nederlands eerst: BSN met elfproef, IBAN, postcode, KvK, kenteken, Nederlandse telefoonnummers |
+| Namen zonder download | nee, namen vinden gaat met een taalmodel dat je eerst downloadt | ja: Nederlandse namenlijsten en signaalwoorden ("Beste …", "dhr. …", "Met vriendelijke groet,") werken meteen; het taalmodel is een extra knop |
+| Taalmodellen | DocCloak: negen om uit te kiezen; Privacy Maker: twee | één, dat ook Nederlands kent |
+| Nepdata maken | nee | ja, de Dummydatabouwer: een nieuw bestand met dezelfde vorm, zonder echte records |
+| Bestanden maskeren | Privacy Maker: Word en afbeeldingen; DocCloak ook PDF, Excel en meerdere bestanden tegelijk | nu alleen tekst; Excel en CSV volgen |
+| Vervangingstabel bewaren | DocCloak: als leesbaar JSON-bestand | export altijd versleuteld met een wachtwoord |
+| Commandoregel | DocCloak heeft er een | `pfilter` en `dummy`; `pfilter` schrijft echte waarden alleen naar een bestand, zodat je hem veilig vanuit een AI-assistent als Claude Code kunt gebruiken |
+| Licentie | AGPL-3.0 | EUPL-1.2 |
+
+Wil je nu PDF's, scans of Word-bestanden met opmaak maskeren, of kiezen uit meerdere taalmodellen, dan is DocCloak
+verder. Privacy-lab is kleiner en Nederlandser, en heeft met de Dummydatabouwer een tweede kant die de voorbeelden niet
+hebben.
+
 ## Gebruiken
 
 De webapp hierboven werkt zonder installatie. Op je eigen computer heb je [Node.js](https://nodejs.org) 22 of nieuwer nodig.
