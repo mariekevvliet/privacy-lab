@@ -1,6 +1,6 @@
 // Kolomkoppen herkennen en per kolom een regel voorstellen: hele kolom maskeren, cellen scannen of laten.
 // De gebruiker bevestigt het voorstel altijd zelf voordat er iets gemaskeerd wordt.
-import type { PiiType } from "./types.js";
+import type { Detectie, PiiType } from "./types.js";
 import { detecteer } from "./detecteer.js";
 
 export type KolomActie = "maskeer-kolom" | "scan" | "laat";
@@ -93,7 +93,15 @@ function celTekst(v: unknown): string | null {
   return s === "" ? null : s;
 }
 
-export function kolomVoorstel(kop: string, waarden: unknown[], opties: { steekproef?: number } = {}): KolomVoorstel {
+export interface KolomVoorstelOpties {
+  steekproef?: number;
+  /** Herkenner voor de celwaarden; standaard de eigen herkenners. De privacy-lab-tools geven de DocCloak-motor mee. */
+  detecteer?: (tekst: string) => Detectie[];
+  /** Typen die in deze context geen persoonsgegeven zijn (bijv. BEDRAG voor nepdata: bedragen wil je in een dashboard). */
+  negeer?: PiiType[];
+}
+
+export function kolomVoorstel(kop: string, waarden: unknown[], opties: KolomVoorstelOpties = {}): KolomVoorstel {
   const opKop = herkenKolomkop(kop);
   if (opKop.actie === "maskeer-kolom") return opKop;
 
@@ -105,8 +113,9 @@ export function kolomVoorstel(kop: string, waarden: unknown[], opties: { steekpr
 
   const heelPerType = new Map<string, number>();
   let metIets = 0;
+  const negeer = new Set(opties.negeer ?? []);
   for (const t of teksten) {
-    const ds = detecteer(t);
+    const ds = (opties.detecteer ?? detecteer)(t).filter((d) => !negeer.has(d.type));
     if (ds.length) metIets++;
     const heel = ds.length === 1 && ds[0]!.start === 0 && ds[0]!.eind === t.length ? ds[0]! : null;
     if (heel) heelPerType.set(heel.type, (heelPerType.get(heel.type) ?? 0) + 1);

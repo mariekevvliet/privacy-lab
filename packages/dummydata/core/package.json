@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
+    "@privacy-lab/privacyfilter-core": "workspace:*",
     "@privacy-lab/shared": "workspace:*"
   }
 }

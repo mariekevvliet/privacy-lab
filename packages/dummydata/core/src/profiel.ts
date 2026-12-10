@@ -7,6 +7,11 @@
 //  - Patronen (AA-999-A) alleen als ze minstens k keer voorkomen.
 //  - Datums van persoonsgegevens (geboortedatum) afgerond op de maand.
 //  - Kleine cellen in kruistabellen worden onderdrukt.
+//  - Uitschieters gaan er niet letterlijk in: de kleinste en grootste waarde zijn die van de k-de rij van onder
+//    en van boven. Het hoogste salaris of de oudste klant is anders precies één persoon.
+//  - Persoonsgegevens in kolommen worden herkend met dezelfde motor als de privacyfilter (DocCloak.Core plus de
+//    Nederlandse herkenners).
+import { vindPersoonsgegevens } from "@privacy-lab/privacyfilter-core";
 import { kolomVoorstel, normaliseerKop, type Bron, type Celwaarde, type Kolom, type PiiType, type Tabel } from "@privacy-lab/shared";
 import { gemiddeldeEnSd, kwantiel, kwantielen, normalScoreCorrelatie } from "./statistiek.js";
 
@@ -160,6 +165,38 @@ function histogram(gesorteerd: number[], bakken = 10): { grenzen: number[]; aant
   return { grenzen, aantallen };
 }
 
+/**
+ * Gesorteerde waarden met de uitschieters afgetopt: alles onder de k-de kleinste wordt die waarde, alles boven de
+ * k-de grootste ook. Zo staat er geen waarde in het profiel die maar bij één of twee rijen hoort.
+ */
+export function zonderUitschieters(gesorteerd: number[], k: number): number[] {
+  const n = gesorteerd.length;
+  if (n === 0 || k <= 1) return gesorteerd;
+  const lo = gesorteerd[Math.min(k - 1, Math.floor((n - 1) / 2))]!;
+  const hi = gesorteerd[Math.max(n - k, Math.ceil((n - 1) / 2))]!;
+  return gesorteerd.map((x) => Math.min(hi, Math.max(lo, x)));
+}
+
+/**
+ * De 21 kwantielen, met dezelfde aftopping. De kwantielen die buiten de grenzen vallen worden niet op de grens
+ * gezet (dan zouden veel nepwaarden precies die ene echte waarde krijgen), maar gelijkmatig verdeeld tussen de
+ * grens en het eerste kwantiel erbinnen.
+ */
+export function kwantielenZonderUitschieters(gesorteerd: number[], k: number): number[] {
+  const q = kwantielen(gesorteerd);
+  const a = zonderUitschieters(gesorteerd, k);
+  if (!a.length) return q;
+  const lo = a[0]!;
+  const hi = a[a.length - 1]!;
+  const laatste = q.length - 1;
+  const i0 = q.findIndex((x) => x >= lo);
+  for (let j = 0; j < i0; j++) q[j] = lo + ((Math.min(q[i0]!, hi) - lo) * j) / i0;
+  let i1 = laatste;
+  while (i1 > 0 && q[i1]! > hi) i1--;
+  for (let j = i1 + 1; j <= laatste; j++) q[j] = hi - ((hi - Math.max(q[i1]!, lo)) * (laatste - j)) / (laatste - i1);
+  return q.map((x) => Math.min(hi, Math.max(lo, x)));
+}
+
 const ID_KOP = /\b(id|nr|nummer|number|code|no|key|sleutel)\b|(id|nummer|nr)$/;
 
 function profileerKolom(kolom: Kolom, k: number): KolomProfiel {
@@ -181,7 +218,8 @@ function profileerKolom(kolom: Kolom, k: number): KolomProfiel {
   const verschillend = new Set(sleutels).size;
   p.uniek = verschillend / gevuld.length;
 
-  const voorstel = kolomVoorstel(kolom.naam, gevuld);
+  // Bedragen zijn hier geen persoonsgegeven: die wil je juist in je dashboard terugzien.
+  const voorstel = kolomVoorstel(kolom.naam, gevuld, { detecteer: (t) => vindPersoonsgegevens(t), negeer: ["BEDRAG"] });
   if (voorstel.actie === "maskeer-kolom" && voorstel.type) p.persoonsgegeven = voorstel.type;
   else if (voorstel.actie === "scan") p.vrijeTekst = true;
   p.reden = voorstel.reden;
@@ -203,14 +241,15 @@ function profileerKolom(kolom: Kolom, k: number): KolomProfiel {
     p.soortReden = geheel ? "alle gevulde cellen zijn hele getallen" : "alle gevulde cellen zijn getallen, sommige met decimalen";
     if (pii) return p; // bijv. BSN of KvK als getal: alleen vorm, geen verdeling
     const { gemiddelde, sd } = gemiddeldeEnSd(xs);
+    const ys = zonderUitschieters(xs, k);
     p.numeriek = {
-      min: xs[0]!,
-      max: xs[xs.length - 1]!,
+      min: ys[0]!,
+      max: ys[ys.length - 1]!,
       gemiddelde,
       sd,
       decimalen: Math.max(...xs.slice(0, 2000).map(decimalen)),
-      kwantielen: kwantielen(xs),
-      histogram: histogram(xs),
+      kwantielen: kwantielenZonderUitschieters(xs, k),
+      histogram: histogram(ys),
     };
     if (geheel && verschillend <= 12) p.categorieen = voegZeldzaamSamen(telFrequenties(sleutels), k);
     return p;
@@ -231,7 +270,8 @@ function profileerKolom(kolom: Kolom, k: number): KolomProfiel {
       perWeekdag[(d.getUTCDay() + 6) % 7]!++; // maandag = 0
       if (t % DAG !== 0) metTijd = true;
     }
-    p.datum = { min: rond(ms[0]!), max: rond(ms[ms.length - 1]!), kwantielen: kwantielen(ms).map((x) => rond(x)), perMaand, perWeekdag, metTijd };
+    const ks = zonderUitschieters(ms, k);
+    p.datum = { min: rond(ks[0]!), max: rond(ks[ks.length - 1]!), kwantielen: kwantielenZonderUitschieters(ms, k).map((x) => rond(x)), perMaand, perWeekdag, metTijd };
     return p;
   }
 
@@ -376,7 +416,7 @@ function kruistabellen(tabel: Tabel, profielen: KolomProfiel[], k: number): Krui
   return uit;
 }
 
-function zoekSleutels(bron: Bron, profielen: KolomProfiel[][], namen: string[]): Sleutel[] {
+function zoekSleutels(bron: Bron, profielen: KolomProfiel[][], namen: string[], k: number): Sleutel[] {
   const sleutels: Sleutel[] = [];
   const tekst = (w: Celwaarde) => (w === null ? null : w instanceof Date ? String(w.getTime()) : String(w));
   bron.tabellen.forEach((ouderTabel, ti) => {
@@ -393,13 +433,14 @@ function zoekSleutels(bron: Bron, profielen: KolomProfiel[][], namen: string[]):
           if (dekking < 0.98) return;
           const perOuder = new Map<string, number>([...ouders].map((o) => [o, 0]));
           for (const x of kind) if (perOuder.has(x)) perOuder.set(x, perOuder.get(x)! + 1);
-          const aantallen = [...perOuder.values()].sort((a, b) => a - b);
+          const echt = [...perOuder.values()].sort((a, b) => a - b);
+          const aantallen = zonderUitschieters(echt, k);
           sleutels.push({
             van: { tabel: namen[tj]!, kolom: kindKol.naam },
             naar: { tabel: namen[ti]!, kolom: ouderKol.naam },
             dekking: Math.round(dekking * 1000) / 1000,
             perOuder: {
-              gemiddeld: aantallen.reduce((a, b) => a + b, 0) / aantallen.length,
+              gemiddeld: echt.reduce((a, b) => a + b, 0) / echt.length,
               max: aantallen[aantallen.length - 1]!,
               aandeelZonder: aantallen.filter((a) => a === 0).length / aantallen.length,
               kwantielen: [0, 0.25, 0.5, 0.75, 1].map((q) => kwantiel(aantallen, q)),
@@ -440,7 +481,7 @@ export function profileer(bron: Bron, opties: ProfielOpties = {}): Profiel {
     bron: { bestand: bron.bestand.replace(/^.*[\\/]/, ""), soort: bron.soort },
     k,
     tabellen,
-    sleutels: zoekSleutels(bron, profielen, namen),
+    sleutels: zoekSleutels(bron, profielen, namen, k),
     waarschuwingen,
   };
 }

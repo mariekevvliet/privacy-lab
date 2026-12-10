@@ -46,9 +46,10 @@
 
   <h4>Wat hij per kolom meet</h4>
   <ul>
-    <li><strong>Getallen:</strong> laagste en hoogste waarde, gemiddelde, spreiding, en de waarde op elke 5% van de verdeling (21 punten). Daarmee kan hij later nieuwe getallen trekken met dezelfde verdeling.</li>
+    <li><strong>Getallen:</strong> laagste en hoogste waarde, gemiddelde, spreiding, en de waarde op elke 5% van de verdeling (21 punten). Daarmee kan hij later nieuwe getallen trekken met dezelfde verdeling. De uitschieters gaan er niet letterlijk in: als laagste en hoogste waarde telt die van de vijfde rij van onder en van boven (de "kleinste groep"). Het ene salaris van € 250.000 of de ene klant van 97 wijst anders precies één persoon aan.</li>
     <li><strong>Datums:</strong> hetzelfde, plus hoe ze over de maanden en weekdagen verdeeld zijn.</li>
     <li><strong>Categorieën:</strong> hoe vaak elke waarde voorkomt. Komt een waarde minder dan 5 keer voor (de "kleinste groep", instelbaar), dan wordt hij samengevoegd tot "Overig", zodat een zeldzame waarde niet naar één persoon kan wijzen.</li>
+    <li><strong>Welke kolommen persoonsgegevens zijn:</strong> met dezelfde herkenning als de Privacyfilter (DocCloak.Core plus de Nederlandse herkenners), op de kolomkop en op de waarden. Bedragen tellen hier niet als persoonsgegeven, want die wil je in je dashboard terugzien.</li>
     <li><strong>Tekst en persoonsgegevens:</strong> alleen de lengte en de vorm, nooit de inhoud. De vorm schrijft hij op als A voor een hoofdletter, a voor een kleine letter en 9 voor een cijfer: een kenteken wordt AA-999-A. Ook een vorm wordt alleen bewaard als hij minstens 5 keer voorkomt.</li>
     <li><strong>Hoeveel cellen leeg zijn</strong>, en of de kolom een formule bevat.</li>
   </ul>
